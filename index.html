@@ -1,0 +1,2420 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TimbangIdeal — Kalkulator Berat Badan Ideal (BMI &amp; Broca)</title>
+    <meta
+      name="description"
+      content="Kalkulator berat badan ideal menggunakan metode BMI (Body Mass Index) dan rumus Broca untuk laki-laki dan perempuan."
+    />
+    <meta property="og:title" content="TimbangIdeal — Kalkulator Berat Badan Ideal (BMI &amp; Broca)" />
+    <meta
+      property="og:description"
+      content="Kalkulator berat badan ideal menggunakan metode BMI (Body Mass Index) dan rumus Broca untuk laki-laki dan perempuan."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #ffffff;
+        --bg-subtle: #f5f9f6;
+        --bg-surface: #ffffff;
+        --bg-muted: #edf4ef;
+        --border-hairline: #dce7e0;
+        --border-strong: #bfd2c6;
+
+        --ink-primary: #0f2419;
+        --ink-secondary: #3b5245;
+        --ink-muted: #62786b;
+
+        --green-primary: #15803d;
+        --green-hover: #166534;
+        --green-soft: #ecfdf5;
+        --green-border: #bbf7d0;
+
+        --status-kurus-fg: #0369a1;
+        --status-kurus-bg: #f0f9ff;
+        --status-kurus-border: #bae6fd;
+
+        --status-ideal-fg: #15803d;
+        --status-ideal-bg: #f0fdf4;
+        --status-ideal-border: #bbf7d0;
+
+        --status-berlebih-fg: #b45309;
+        --status-berlebih-bg: #fffbeb;
+        --status-berlebih-border: #fde68a;
+
+        --status-obesitas-fg: #b91c1c;
+        --status-obesitas-bg: #fef2f2;
+        --status-obesitas-border: #fecaca;
+
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-card: 0 1px 2px rgba(15, 36, 25, 0.04), 0 8px 24px -12px rgba(15, 36, 25, 0.08);
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .mono-num {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input,
+      select {
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--green-primary);
+        outline-offset: 2px;
+      }
+
+      /* Container */
+      .container {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-left: 32px;
+          padding-right: 32px;
+        }
+      }
+
+      /* Top Bar (3-zone contract) */
+      .site-header {
+        border-bottom: 1px solid var(--border-hairline);
+        background-color: var(--bg-canvas);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        min-height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background-color: var(--green-primary);
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 28px;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      @media (min-width: 820px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 4px 0;
+        border-bottom: 1.5px solid transparent;
+        transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      }
+
+      .nav-links a:hover {
+        color: var(--green-primary);
+        border-bottom-color: var(--green-primary);
+      }
+
+      .header-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 18px;
+        min-height: 40px;
+        border-radius: var(--radius-sm);
+        background-color: var(--green-primary);
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .header-cta:hover {
+        background-color: var(--green-hover);
+      }
+
+      .header-cta:active {
+        transform: scale(0.98);
+      }
+
+      /* Hero Intro */
+      .hero-section {
+        padding-top: 36px;
+        padding-bottom: 28px;
+        background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg-canvas) 100%);
+      }
+
+      @media (min-width: 768px) {
+        .hero-section {
+          padding-top: 48px;
+          padding-bottom: 36px;
+        }
+      }
+
+      .hero-kicker {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--green-primary);
+        margin: 0 0 8px 0;
+      }
+
+      .hero-title {
+        font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--ink-primary);
+        margin: 0 0 12px 0;
+        max-width: 24ch;
+        text-wrap: balance;
+      }
+
+      .hero-desc {
+        font-size: 1rem;
+        color: var(--ink-secondary);
+        max-width: 64ch;
+        margin: 0;
+      }
+
+      /* Calculator Workspace */
+      .workspace-section {
+        padding-top: 8px;
+        padding-bottom: 56px;
+      }
+
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 960px) {
+        .workspace-grid {
+          grid-template-columns: 410px 1fr;
+          gap: 28px;
+        }
+      }
+
+      .panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .panel {
+          padding: 28px;
+        }
+      }
+
+      .panel-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        margin: 0 0 4px 0;
+        color: var(--ink-primary);
+      }
+
+      .panel-subtitle {
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+        margin: 0 0 24px 0;
+      }
+
+      /* Form Controls */
+      .form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .field-label {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .field-hint {
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+      }
+
+      /* Segmented Gender Control */
+      .segmented-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+      }
+
+      .segmented-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 14px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color 160ms var(--ease-out),
+          color 160ms var(--ease-out),
+          border-color 160ms var(--ease-out),
+          box-shadow 160ms var(--ease-out);
+      }
+
+      .segmented-btn:hover {
+        color: var(--ink-primary);
+      }
+
+      .segmented-btn[aria-checked='true'] {
+        background-color: var(--bg-surface);
+        color: var(--green-primary);
+        border-color: var(--green-border);
+        box-shadow: 0 1px 3px rgba(15, 36, 25, 0.06);
+      }
+
+      /* Number + Unit Input */
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .number-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 52px 10px 16px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 1.125rem;
+        font-weight: 600;
+        transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      }
+
+      .number-input:hover {
+        border-color: var(--green-primary);
+      }
+
+      .number-input:focus {
+        outline: none;
+        border-color: var(--green-primary);
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+      }
+
+      .number-input.is-invalid {
+        border-color: var(--status-obesitas-fg);
+      }
+
+      .input-unit {
+        position: absolute;
+        right: 14px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        pointer-events: none;
+      }
+
+      /* Custom Select */
+      .select-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .select-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 42px 10px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      }
+
+      .select-input:hover {
+        border-color: var(--green-primary);
+      }
+
+      .select-input:focus {
+        outline: none;
+        border-color: var(--green-primary);
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+      }
+
+      .select-chevron {
+        position: absolute;
+        right: 14px;
+        color: var(--ink-muted);
+        pointer-events: none;
+      }
+
+      /* Range Slider */
+      .range-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--bg-muted);
+        outline: none;
+        margin-top: 4px;
+        cursor: pointer;
+      }
+
+      .range-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--green-primary);
+        border: 3px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(15, 36, 25, 0.25);
+        cursor: pointer;
+        transition: transform 140ms var(--ease-out);
+      }
+
+      .range-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+      }
+
+      .range-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--green-primary);
+        border: 3px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(15, 36, 25, 0.25);
+        cursor: pointer;
+      }
+
+      .range-bounds {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .error-msg {
+        font-size: 0.8125rem;
+        color: var(--status-obesitas-fg);
+        font-weight: 500;
+        min-height: 18px;
+      }
+
+      /* Action Buttons */
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        padding-top: 4px;
+      }
+
+      .btn-primary {
+        flex: 1;
+        min-height: 48px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background-color: var(--green-primary);
+        color: #ffffff;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--green-hover);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.99);
+      }
+
+      .btn-secondary {
+        min-height: 48px;
+        padding: 12px 18px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-canvas);
+        color: var(--ink-secondary);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-subtle);
+        color: var(--ink-primary);
+      }
+
+      /* Result Panel */
+      .result-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .status-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--status-ideal-border);
+        background-color: var(--status-ideal-bg);
+        transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+      }
+
+      .status-banner[data-status='kurus'] {
+        background-color: var(--status-kurus-bg);
+        border-color: var(--status-kurus-border);
+      }
+
+      .status-banner[data-status='ideal'] {
+        background-color: var(--status-ideal-bg);
+        border-color: var(--status-ideal-border);
+      }
+
+      .status-banner[data-status='berlebih'] {
+        background-color: var(--status-berlebih-bg);
+        border-color: var(--status-berlebih-border);
+      }
+
+      .status-banner[data-status='obesitas'] {
+        background-color: var(--status-obesitas-bg);
+        border-color: var(--status-obesitas-border);
+      }
+
+      .status-top-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+      }
+
+      .status-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: var(--status-ideal-fg);
+      }
+
+      .status-banner[data-status='kurus'] .status-label-wrap {
+        color: var(--status-kurus-fg);
+      }
+
+      .status-banner[data-status='ideal'] .status-label-wrap {
+        color: var(--status-ideal-fg);
+      }
+
+      .status-banner[data-status='berlebih'] .status-label-wrap {
+        color: var(--status-berlebih-fg);
+      }
+
+      .status-banner[data-status='obesitas'] .status-label-wrap {
+        color: var(--status-obesitas-fg);
+      }
+
+      .status-meta {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      .status-summary {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--ink-primary);
+      }
+
+      /* Metrics Split (Hairline separated, no nested cards) */
+      .metrics-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 4px 0;
+        border-top: 1px solid var(--border-hairline);
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      @media (min-width: 600px) {
+        .metrics-row {
+          grid-template-columns: 1fr 1fr;
+          gap: 0;
+        }
+      }
+
+      .metric-block {
+        padding: 16px 0;
+      }
+
+      @media (min-width: 600px) {
+        .metric-block:first-child {
+          padding-right: 24px;
+          border-right: 1px solid var(--border-hairline);
+        }
+        .metric-block:last-child {
+          padding-left: 24px;
+        }
+      }
+
+      .metric-title {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin: 0 0 6px 0;
+      }
+
+      .metric-value-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .metric-value {
+        font-size: 2.125rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--ink-primary);
+      }
+
+      .metric-unit {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .metric-detail {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      /* Calorie / TDEE Block inside Result Panel */
+      .calorie-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .calorie-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px 12px;
+      }
+
+      .calorie-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        margin: 0;
+      }
+
+      .calorie-formula-note {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .calorie-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 600px) {
+        .calorie-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+        }
+      }
+
+      .calorie-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      @media (min-width: 600px) {
+        .calorie-stat:not(:first-child) {
+          padding-left: 16px;
+          border-left: 1px solid var(--border-hairline);
+        }
+      }
+
+      .calorie-stat-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .calorie-stat-val {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        line-height: 1.25;
+      }
+
+      .calorie-stat.is-target .calorie-stat-val {
+        color: var(--green-primary);
+      }
+
+      .calorie-stat-sub {
+        font-size: 0.75rem;
+        color: var(--ink-secondary);
+      }
+
+      .calorie-note {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+      }
+
+      /* BMI Visual Spectrum Scale */
+      .scale-block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .scale-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+      }
+
+      .scale-bar-wrap {
+        position: relative;
+        padding-top: 22px;
+        padding-bottom: 4px;
+      }
+
+      .scale-marker-track {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        pointer-events: none;
+        transition: transform 200ms var(--ease-out);
+      }
+
+      .scale-marker {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .scale-marker-val {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        line-height: 1;
+        margin-bottom: 3px;
+      }
+
+      .scale-marker-pin {
+        width: 2px;
+        height: 16px;
+        background-color: var(--ink-primary);
+        border-radius: 1px;
+      }
+
+      .scale-segments {
+        display: grid;
+        grid-template-columns: 18.5fr 6.5fr 5fr 10fr;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        gap: 2px;
+      }
+
+      .seg-kurus {
+        background-color: #38bdf8;
+      }
+      .seg-ideal {
+        background-color: #16a34a;
+      }
+      .seg-berlebih {
+        background-color: #f59e0b;
+      }
+      .seg-obesitas {
+        background-color: #ef4444;
+      }
+
+      .scale-ticks {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      /* Advice Section inside Result Panel */
+      .advice-block {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .advice-heading {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        margin: 0;
+      }
+
+      .advice-text {
+        font-size: 0.9375rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      .advice-list {
+        margin: 4px 0 0 0;
+        padding-left: 18px;
+        color: var(--ink-secondary);
+        font-size: 0.875rem;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      /* Reference Sections */
+      .info-section {
+        padding: 48px 0;
+        border-top: 1px solid var(--border-hairline);
+        background-color: var(--bg-subtle);
+      }
+
+      .info-section.white-bg {
+        background-color: var(--bg-canvas);
+      }
+
+      .section-heading {
+        font-size: 1.375rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px 0;
+        color: var(--ink-primary);
+      }
+
+      .section-lead {
+        font-size: 0.9375rem;
+        color: var(--ink-secondary);
+        margin: 0 0 24px 0;
+        max-width: 65ch;
+      }
+
+      .method-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .method-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+        }
+      }
+
+      .method-card {
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 22px 24px;
+      }
+
+      .method-card h3 {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        color: var(--ink-primary);
+      }
+
+      .method-card p {
+        font-size: 0.9375rem;
+        color: var(--ink-secondary);
+        margin: 0 0 14px 0;
+      }
+
+      .formula-line {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.8125rem;
+        color: var(--green-primary);
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        overflow-x: auto;
+      }
+
+      /* Dynamic Guide Grid */
+      .guide-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (min-width: 900px) {
+        .guide-grid {
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 28px;
+        }
+      }
+
+      .guide-card {
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .guide-card {
+          padding: 28px;
+        }
+      }
+
+      .guide-kicker {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--green-primary);
+        margin: 0 0 6px 0;
+      }
+
+      .guide-title {
+        font-size: 1.1875rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--ink-primary);
+        margin: 0 0 8px 0;
+      }
+
+      .guide-lead {
+        font-size: 0.9375rem;
+        color: var(--ink-secondary);
+        margin: 0 0 18px 0;
+      }
+
+      .food-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .food-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .food-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .food-name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .food-desc {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+      }
+
+      .limit-block {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .limit-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--status-obesitas-fg);
+        margin: 0 0 8px 0;
+      }
+
+      .limit-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.875rem;
+        color: var(--ink-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .guide-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .workout-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.875rem;
+        color: var(--ink-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .lifestyle-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      @media (min-width: 540px) {
+        .lifestyle-row {
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+        }
+      }
+
+      .lifestyle-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .lifestyle-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .lifestyle-val {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--green-primary);
+      }
+
+      .lifestyle-note {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      /* Micronutrients Grid */
+      .micro-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      @media (min-width: 640px) {
+        .micro-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .micro-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+        }
+      }
+
+      .micro-card {
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .micro-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .micro-name {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        margin: 0;
+      }
+
+      .micro-role {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--green-primary);
+      }
+
+      .micro-sources {
+        font-size: 0.875rem;
+        color: var(--ink-primary);
+        font-weight: 500;
+        margin: 0;
+      }
+
+      .micro-benefit {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      /* BMI Table */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-canvas);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9375rem;
+      }
+
+      thead th {
+        padding: 13px 18px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        background-color: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border-hairline);
+        color: var(--ink-secondary);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr.is-active {
+        background-color: var(--green-soft);
+      }
+
+      tbody tr.is-active td {
+        color: var(--ink-primary);
+        font-weight: 600;
+      }
+
+      .active-indicator {
+        color: var(--green-primary);
+        font-weight: 700;
+        margin-left: 8px;
+        font-size: 0.8125rem;
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-hairline);
+        background-color: var(--bg-canvas);
+        padding: 28px 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+      }
+
+      @media (min-width: 768px) {
+        .footer-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .footer-inner p {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18" />
+              <path d="M5 7h14" />
+              <path d="M3 14c0 2.2 1.8 4 4 4s4-1.8 4-4L7 7 3 14Z" />
+              <path d="M13 14c0 2.2 1.8 4 4 4s4-1.8 4-4l-4-7-4 7Z" />
+            </svg>
+          </span>
+          TimbangIdeal
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="#kalkulator">Kalkulator</a>
+          <a href="#panduan-dinamis">Panduan Nutrisi</a>
+          <a href="#mikronutrisi">Vitamin &amp; Mineral</a>
+          <a href="#kategori">Kategori BMI</a>
+        </nav>
+
+        <a href="#kalkulator" class="header-cta">Mulai Hitung</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero-section">
+        <div class="container">
+          <p class="hero-kicker">Analisis Antropometri &amp; Kebutuhan Kalori Harian</p>
+          <h1 class="hero-title">Kalkulator Berat Badan Ideal dengan BMI, Broca, dan Kalori TDEE</h1>
+          <p class="hero-desc">
+            Evaluasi proporsi tubuh Anda berdasarkan Indeks Massa Tubuh (WHO), target ideal rumus Broca, kebutuhan kalori harian (Mifflin-St Jeor), serta panduan makan, vitamin, dan olahraga sesuai hasil Anda.
+          </p>
+        </div>
+      </section>
+
+      <section id="kalkulator" class="workspace-section" aria-label="Kalkulator Berat Badan Ideal">
+        <div class="container workspace-grid">
+          <!-- Input Panel -->
+          <div class="panel">
+            <h2 class="panel-title">Data Tubuh Anda</h2>
+            <p class="panel-subtitle">Masukkan jenis kelamin, tinggi, dan berat badan saat ini.</p>
+
+            <form id="bmi-form" class="form-stack" novalidate>
+              <!-- Gender -->
+              <div class="field-group">
+                <div class="field-header">
+                  <span class="field-label" id="gender-label">Jenis Kelamin</span>
+                  <span class="field-hint">Memengaruhi rumus Broca</span>
+                </div>
+                <div class="segmented-group" role="radiogroup" aria-labelledby="gender-label">
+                  <button
+                    type="button"
+                    class="segmented-btn"
+                    id="gender-male"
+                    data-gender="male"
+                    role="radio"
+                    aria-checked="true"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="10" cy="14" r="5" />
+                      <path d="M19 5l-5.4 5.4" />
+                      <path d="M15 5h4v4" />
+                    </svg>
+                    Laki-laki
+                  </button>
+                  <button
+                    type="button"
+                    class="segmented-btn"
+                    id="gender-female"
+                    data-gender="female"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="9" r="5" />
+                      <path d="M12 14v7" />
+                      <path d="M9 18h6" />
+                    </svg>
+                    Perempuan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Height -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label for="height-input" class="field-label">Tinggi Badan</label>
+                  <span class="field-hint">110 – 240 cm</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="height-input"
+                    type="number"
+                    inputmode="decimal"
+                    min="110"
+                    max="240"
+                    step="0.5"
+                    value="170"
+                    class="number-input"
+                    aria-describedby="height-error"
+                  />
+                  <span class="input-unit">cm</span>
+                </div>
+                <input
+                  id="height-slider"
+                  type="range"
+                  min="120"
+                  max="220"
+                  step="1"
+                  value="170"
+                  class="range-slider"
+                  aria-label="Penggeser tinggi badan dalam sentimeter"
+                />
+                <div class="range-bounds mono-num">
+                  <span>120 cm</span>
+                  <span>170 cm</span>
+                  <span>220 cm</span>
+                </div>
+                <div id="height-error" class="error-msg" aria-live="polite"></div>
+              </div>
+
+              <!-- Weight -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label for="weight-input" class="field-label">Berat Badan</label>
+                  <span class="field-hint">25 – 250 kg</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="weight-input"
+                    type="number"
+                    inputmode="decimal"
+                    min="25"
+                    max="250"
+                    step="0.1"
+                    value="65"
+                    class="number-input"
+                    aria-describedby="weight-error"
+                  />
+                  <span class="input-unit">kg</span>
+                </div>
+                <input
+                  id="weight-slider"
+                  type="range"
+                  min="30"
+                  max="160"
+                  step="0.5"
+                  value="65"
+                  class="range-slider"
+                  aria-label="Penggeser berat badan dalam kilogram"
+                />
+                <div class="range-bounds mono-num">
+                  <span>30 kg</span>
+                  <span>95 kg</span>
+                  <span>160 kg</span>
+                </div>
+                <div id="weight-error" class="error-msg" aria-live="polite"></div>
+              </div>
+
+              <!-- Age -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label for="age-input" class="field-label">Usia</label>
+                  <span class="field-hint">15 – 100 tahun</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="age-input"
+                    type="number"
+                    inputmode="numeric"
+                    min="15"
+                    max="100"
+                    step="1"
+                    value="25"
+                    class="number-input"
+                    aria-describedby="age-error"
+                  />
+                  <span class="input-unit">tahun</span>
+                </div>
+                <div id="age-error" class="error-msg" aria-live="polite"></div>
+              </div>
+
+              <!-- Activity Level -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label for="activity-select" class="field-label">Tingkat Aktivitas Harian</label>
+                </div>
+                <div class="select-wrap">
+                  <select id="activity-select" class="select-input">
+                    <option value="1.2">Jarang olahraga (aktivitas ringan / duduk)</option>
+                    <option value="1.375" selected>Olahraga ringan (1–3x/minggu)</option>
+                    <option value="1.55">Olahraga sedang (3–5x/minggu)</option>
+                    <option value="1.725">Olahraga berat (6–7x/minggu)</option>
+                  </select>
+                  <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Hitung Berat Ideal</button>
+                <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Result Panel -->
+          <div class="panel result-panel" id="result-panel" aria-live="polite">
+            <div class="status-banner" id="status-banner" data-status="ideal">
+              <div class="status-top-row">
+                <div class="status-label-wrap" id="status-title">
+                  <span id="status-icon" aria-hidden="true">●</span>
+                  <span id="status-text">Ideal (Normal)</span>
+                </div>
+                <span class="status-meta tabular" id="status-meta">Laki-laki · 25 thn · 170 cm · 65.0 kg</span>
+              </div>
+              <p class="status-summary" id="status-summary">
+                Berat badan Anda berada dalam rentang sehat BMI dan mendekati target ideal Broca.
+              </p>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-block">
+                <p class="metric-title">Indeks Massa Tubuh (BMI)</p>
+                <div class="metric-value-row">
+                  <span class="metric-value mono-num" id="bmi-value">22.5</span>
+                  <span class="metric-unit">kg/m²</span>
+                </div>
+                <p class="metric-detail tabular" id="bmi-range-text">
+                  Rentang sehat untuk tinggi Anda: 53.5 – 72.0 kg
+                </p>
+              </div>
+
+              <div class="metric-block">
+                <p class="metric-title">Target Ideal Rumus Broca</p>
+                <div class="metric-value-row">
+                  <span class="metric-value mono-num" id="broca-value">63.0</span>
+                  <span class="metric-unit">kg</span>
+                </div>
+                <p class="metric-detail tabular" id="broca-diff-text">
+                  Selisih +2.0 kg dari target Broca
+                </p>
+              </div>
+            </div>
+
+            <!-- Calorie Needs (Mifflin-St Jeor + TDEE) -->
+            <div class="calorie-section">
+              <div class="calorie-header">
+                <h3 class="calorie-title">Kebutuhan Kalori Harian (Mifflin-St Jeor)</h3>
+                <span class="calorie-formula-note tabular" id="activity-factor-label">Faktor aktivitas × 1.375</span>
+              </div>
+              <div class="calorie-grid">
+                <div class="calorie-stat">
+                  <span class="calorie-stat-label">BMR (Metabolisme Basal)</span>
+                  <span class="calorie-stat-val mono-num" id="bmr-value">1.618 kkal</span>
+                  <span class="calorie-stat-sub">Energi dasar saat istirahat</span>
+                </div>
+                <div class="calorie-stat">
+                  <span class="calorie-stat-label">TDEE (Maintenance)</span>
+                  <span class="calorie-stat-val mono-num" id="tdee-value">2.225 kkal</span>
+                  <span class="calorie-stat-sub">Kalori untuk menjaga berat saat ini</span>
+                </div>
+                <div class="calorie-stat is-target">
+                  <span class="calorie-stat-label" id="target-cal-label">Kalori Maintenance</span>
+                  <span class="calorie-stat-val mono-num" id="target-cal-value">2.225 kkal</span>
+                  <span class="calorie-stat-sub" id="target-cal-sub">Sesuai status Ideal</span>
+                </div>
+              </div>
+              <p class="calorie-note" id="calorie-note">
+                Dengan status berat badan ideal, asupan sekitar 2.225 kkal/hari membantu menjaga berat tubuh tetap stabil.
+              </p>
+            </div>
+
+            <!-- BMI Visual Gauge -->
+            <div class="scale-block">
+              <div class="scale-header">
+                <span>Posisi pada Skala BMI</span>
+                <span class="tabular" id="scale-category-label">Ideal (18.5 – 24.9)</span>
+              </div>
+              <div class="scale-bar-wrap">
+                <div class="scale-marker-track" id="scale-marker" style="transform: translateX(48%)">
+                  <div class="scale-marker">
+                    <span class="scale-marker-val mono-num" id="scale-marker-val">22.5</span>
+                    <span class="scale-marker-pin" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="scale-segments" aria-hidden="true">
+                  <div class="seg-kurus" title="Kurus (< 18.5)"></div>
+                  <div class="seg-ideal" title="Ideal (18.5 - 24.9)"></div>
+                  <div class="seg-berlebih" title="Berlebih (25.0 - 29.9)"></div>
+                  <div class="seg-obesitas" title="Obesitas (>= 30.0)"></div>
+                </div>
+              </div>
+              <div class="scale-ticks mono-num">
+                <span>&lt;18.5 Kurus</span>
+                <span>18.5 Ideal</span>
+                <span>25.0 Berlebih</span>
+                <span>30.0+ Obesitas</span>
+              </div>
+            </div>
+
+            <!-- Actionable Advice -->
+            <div class="advice-block">
+              <h3 class="advice-heading" id="advice-heading">Saran Singkat untuk Anda</h3>
+              <p class="advice-text" id="advice-lead">
+                Pertahankan pola makan seimbang dan aktivitas fisik teratur agar komposisi tubuh tetap stabil.
+              </p>
+              <ul class="advice-list" id="advice-list">
+                <li>Jaga asupan protein harian, sayur, buah, serta karbohidrat kompleks.</li>
+                <li>Lakukan aktivitas fisik intensitas sedang minimal 150 menit per minggu.</li>
+                <li>Pantau berat badan secara berkala setiap 1–2 minggu pada waktu yang sama.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Personalized Guide Section -->
+      <section id="panduan-dinamis" class="info-section" aria-live="polite">
+        <div class="container">
+          <h2 class="section-heading">Panduan Nutrisi, Olahraga &amp; Gaya Hidup Sesuai Kategori</h2>
+          <p class="section-lead" id="dynamic-guide-subtitle">
+            Rekomendasi di bawah ini menyesuaikan secara otomatis dengan hasil kategori berat badan, berat aktual, dan usia Anda.
+          </p>
+
+          <div class="guide-grid">
+            <!-- Dynamic Nutrition Guide -->
+            <article class="guide-card">
+              <p class="guide-kicker" id="food-kicker">Panduan Makan · Status Ideal</p>
+              <h3 class="guide-title" id="food-title">Pola Makan Gizi Seimbang</h3>
+              <p class="guide-lead" id="food-lead">
+                Kombinasikan karbohidrat kompleks, protein tanpa lemak, lemak sehat, serta sayur dan buah untuk menjaga energi dan komposisi tubuh.
+              </p>
+              <ul class="food-list" id="food-list"></ul>
+
+              <div class="limit-block" id="limit-block" hidden>
+                <h4 class="limit-title">Makanan &amp; Minuman yang Perlu Dibatasi</h4>
+                <ul class="limit-list" id="limit-list"></ul>
+              </div>
+            </article>
+
+            <!-- Dynamic Workout + Hydration & Sleep -->
+            <div class="guide-stack">
+              <article class="guide-card">
+                <p class="guide-kicker" id="workout-kicker">Rekomendasi Olahraga · Status Ideal</p>
+                <h3 class="guide-title" id="workout-title">Kombinasi Kardio &amp; Kekuatan Seimbang</h3>
+                <p class="guide-lead" id="workout-lead">
+                  Padukan latihan aerobik untuk kesehatan jantung dengan latihan kekuatan agar massa otot terjaga.
+                </p>
+                <ul class="workout-list" id="workout-list"></ul>
+
+                <div class="lifestyle-row">
+                  <div class="lifestyle-item">
+                    <span class="lifestyle-label">Kebutuhan Air Putih Harian</span>
+                    <span class="lifestyle-val mono-num" id="water-val">1.950 – 2.275 ml</span>
+                    <p class="lifestyle-note tabular" id="water-note">
+                      Sekitar 2.0 – 2.3 liter/hari (30–35 ml × 65.0 kg). Tambah 350–500 ml saat olahraga.
+                    </p>
+                  </div>
+                  <div class="lifestyle-item">
+                    <span class="lifestyle-label">Saran Jam Tidur</span>
+                    <span class="lifestyle-val mono-num" id="sleep-val">7 – 9 jam/malam</span>
+                    <p class="lifestyle-note" id="sleep-note">
+                      Tidur teratur membantu kestabilan hormon lapar (leptin &amp; ghrelin) serta pemulihan otot.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Micronutrients Section -->
+      <section id="mikronutrisi" class="info-section white-bg">
+        <div class="container">
+          <h2 class="section-heading">Makanan Tinggi Vitamin &amp; Mineral Penting</h2>
+          <p class="section-lead">
+            Selain mencukupi kalori dan makronutrisi, pastikan menu harian Anda menyertakan sumber mikronutrisi utama berikut untuk metabolisme, imunitas, dan kebugaran otot.
+          </p>
+
+          <div class="micro-grid">
+            <article class="micro-card">
+              <div class="micro-header">
+                <h3 class="micro-name">Vitamin C</h3>
+                <span class="micro-role">Imunitas &amp; Antioksidan</span>
+              </div>
+              <p class="micro-sources">Jambu biji, jeruk, kiwi, stroberi, paprika merah, brokoli</p>
+              <p class="micro-benefit">
+                Mendukung daya tahan tubuh, menjaga kesehatan jaringan kolagen, dan membantu penyerapan zat besi nabati.
+              </p>
+            </article>
+
+            <article class="micro-card">
+              <div class="micro-header">
+                <h3 class="micro-name">Vitamin D</h3>
+                <span class="micro-role">Tulang &amp; Fungsi Otot</span>
+              </div>
+              <p class="micro-sources">Ikan salmon, sarden, kuning telur, jamur, susu terfortifikasi</p>
+              <p class="micro-benefit">
+                Membantu penyerapan kalsium untuk kepadatan tulang serta mendukung kekuatan otot (lengkapi dengan sinar matahari pagi).
+              </p>
+            </article>
+
+            <article class="micro-card">
+              <div class="micro-header">
+                <h3 class="micro-name">Zat Besi</h3>
+                <span class="micro-role">Energi &amp; Oksigen</span>
+              </div>
+              <p class="micro-sources">Bayam, daging sapi tanpa lemak, hati ayam, kacang merah, tahu/tempe</p>
+              <p class="micro-benefit">
+                Komponen penting hemoglobin untuk mengangkut oksigen ke seluruh tubuh sehingga mengurangi risiko cepat lelah saat beraktivitas.
+              </p>
+            </article>
+
+            <article class="micro-card">
+              <div class="micro-header">
+                <h3 class="micro-name">Kalium</h3>
+                <span class="micro-role">Cairan &amp; Tekanan Darah</span>
+              </div>
+              <p class="micro-sources">Pisang, alpukat, kentang, bayam, air kelapa murni, ubi jalar</p>
+              <p class="micro-benefit">
+                Menjaga keseimbangan elektrolit cairan tubuh, kerja saraf dan kontraksi otot, serta membantu menstabilkan tekanan darah.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="metode" class="info-section">
+        <div class="container">
+          <h2 class="section-heading">Dua Metode Pengukuran yang Saling Melengkapi</h2>
+          <p class="section-lead">
+            Menggabungkan indeks massa tubuh (BMI) dengan rumus Broca membantu melihat keseimbangan berat badan secara proporsional sekaligus mempertimbangkan perbedaan komposisi tubuh berdasarkan jenis kelamin.
+          </p>
+
+          <div class="method-grid">
+            <article class="method-card">
+              <h3>1. Indeks Massa Tubuh (BMI)</h3>
+              <p>
+                Standar internasional Organisasi Kesehatan Dunia (WHO) yang membandingkan berat badan terhadap kuadrat tinggi badan untuk mengklasifikasikan status gizi dewasa.
+              </p>
+              <div class="formula-line">BMI = Berat (kg) / (Tinggi (m))²</div>
+            </article>
+
+            <article class="method-card">
+              <h3>2. Rumus Broca &amp; Kalori Mifflin-St Jeor</h3>
+              <p>
+                Rumus Broca memperkirakan berat ideal spesifik jenis kelamin, sedangkan Mifflin-St Jeor menghitung BMR dan dikalikan faktor aktivitas untuk mendapatkan total kebutuhan kalori harian (TDEE).
+              </p>
+              <div class="formula-line">
+                Broca: (Tinggi − 100) × 0.90 (L) / 0.85 (P) &nbsp;|&nbsp; TDEE = BMR × Faktor Aktivitas
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="kategori" class="info-section white-bg">
+        <div class="container">
+          <h2 class="section-heading">Klasifikasi Status Berat Badan (BMI WHO)</h2>
+          <p class="section-lead">
+            Baris yang disorot hijau menunjukkan posisi kategori Anda berdasarkan perhitungan terakhir.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rentang BMI (kg/m²)</th>
+                  <th>Status Berat Badan</th>
+                  <th>Klasifikasi Klinis</th>
+                  <th>Fokus Utama</th>
+                </tr>
+              </thead>
+              <tbody id="bmi-table-body">
+                <tr data-band="kurus">
+                  <td class="mono-num">&lt; 18.5</td>
+                  <td>Kurus</td>
+                  <td>Berat Badan Kurang (Underweight)</td>
+                  <td>Surplus kalori sehat &amp; latihan kekuatan</td>
+                </tr>
+                <tr data-band="ideal" class="is-active">
+                  <td class="mono-num">18.5 – 24.9</td>
+                  <td>Ideal <span class="active-indicator">(Posisi Anda)</span></td>
+                  <td>Berat Badan Normal / Ideal</td>
+                  <td>Pemeliharaan gizi seimbang &amp; kebugaran</td>
+                </tr>
+                <tr data-band="berlebih">
+                  <td class="mono-num">25.0 – 29.9</td>
+                  <td>Berlebih</td>
+                  <td>Kelebihan Berat Badan (Overweight)</td>
+                  <td>Defisit kalori moderat &amp; kardio teratur</td>
+                </tr>
+                <tr data-band="obesitas">
+                  <td class="mono-num">&ge; 30.0</td>
+                  <td>Berlebih (Obesitas)</td>
+                  <td>Obesitas</td>
+                  <td>Pengaturan pola makan terstruktur &amp; konsultasi medis</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panduan" class="info-section">
+        <div class="container">
+          <h2 class="section-heading">Panduan Singkat Membaca Hasil</h2>
+          <p class="section-lead">
+            BMI dan rumus Broca adalah alat skrining awal yang efektif untuk orang dewasa usia 18 tahun ke atas, namun tidak membedakan massa otot dan massa lemak secara langsung. Atlet dengan massa otot tinggi dapat memiliki BMI di atas normal meskipun kadar lemak tubuhnya rendah.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>&copy; 2026 TimbangIdeal. Kalkulator Berat Badan Ideal BMI &amp; Broca.</p>
+        <p>Catatan: Hasil perhitungan bersifat informatif dan bukan pengganti konsultasi tenaga medis.</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var state = {
+          gender: 'male',
+          height: 170,
+          weight: 65,
+          age: 25,
+          activity: 1.375,
+        };
+
+        var maleBtn = document.getElementById('gender-male');
+        var femaleBtn = document.getElementById('gender-female');
+        var heightInput = document.getElementById('height-input');
+        var heightSlider = document.getElementById('height-slider');
+        var heightError = document.getElementById('height-error');
+        var weightInput = document.getElementById('weight-input');
+        var weightSlider = document.getElementById('weight-slider');
+        var weightError = document.getElementById('weight-error');
+        var ageInput = document.getElementById('age-input');
+        var ageError = document.getElementById('age-error');
+        var activitySelect = document.getElementById('activity-select');
+        var form = document.getElementById('bmi-form');
+        var resetBtn = document.getElementById('reset-btn');
+
+        var statusBanner = document.getElementById('status-banner');
+        var statusIcon = document.getElementById('status-icon');
+        var statusText = document.getElementById('status-text');
+        var statusMeta = document.getElementById('status-meta');
+        var statusSummary = document.getElementById('status-summary');
+
+        var bmiValueEl = document.getElementById('bmi-value');
+        var bmiRangeText = document.getElementById('bmi-range-text');
+        var brocaValueEl = document.getElementById('broca-value');
+        var brocaDiffText = document.getElementById('broca-diff-text');
+
+        var activityFactorLabel = document.getElementById('activity-factor-label');
+        var bmrValueEl = document.getElementById('bmr-value');
+        var tdeeValueEl = document.getElementById('tdee-value');
+        var targetCalLabel = document.getElementById('target-cal-label');
+        var targetCalValue = document.getElementById('target-cal-value');
+        var targetCalSub = document.getElementById('target-cal-sub');
+        var calorieNote = document.getElementById('calorie-note');
+
+        var scaleCategoryLabel = document.getElementById('scale-category-label');
+        var scaleMarker = document.getElementById('scale-marker');
+        var scaleMarkerVal = document.getElementById('scale-marker-val');
+
+        var adviceHeading = document.getElementById('advice-heading');
+        var adviceLead = document.getElementById('advice-lead');
+        var adviceList = document.getElementById('advice-list');
+        var tableBody = document.getElementById('bmi-table-body');
+
+        var foodKicker = document.getElementById('food-kicker');
+        var foodTitle = document.getElementById('food-title');
+        var foodLead = document.getElementById('food-lead');
+        var foodList = document.getElementById('food-list');
+        var limitBlock = document.getElementById('limit-block');
+        var limitList = document.getElementById('limit-list');
+
+        var workoutKicker = document.getElementById('workout-kicker');
+        var workoutTitle = document.getElementById('workout-title');
+        var workoutLead = document.getElementById('workout-lead');
+        var workoutList = document.getElementById('workout-list');
+
+        var waterVal = document.getElementById('water-val');
+        var waterNote = document.getElementById('water-note');
+        var sleepVal = document.getElementById('sleep-val');
+        var sleepNote = document.getElementById('sleep-note');
+
+        function clamp(val, min, max) {
+          return Math.min(Math.max(val, min), max);
+        }
+
+        function formatInt(num) {
+          return Math.round(num).toLocaleString('id-ID');
+        }
+
+        function setGender(gender) {
+          state.gender = gender;
+          maleBtn.setAttribute('aria-checked', gender === 'male' ? 'true' : 'false');
+          femaleBtn.setAttribute('aria-checked', gender === 'female' ? 'true' : 'false');
+          calculateAndRender();
+        }
+
+        function validateInputs() {
+          var h = parseFloat(heightInput.value);
+          var w = parseFloat(weightInput.value);
+          var a = parseInt(ageInput.value, 10);
+          var valid = true;
+
+          if (isNaN(h) || h < 110 || h > 240) {
+            heightError.textContent = 'Masukkan tinggi badan antara 110 – 240 cm.';
+            heightInput.classList.add('is-invalid');
+            valid = false;
+          } else {
+            heightError.textContent = '';
+            heightInput.classList.remove('is-invalid');
+            state.height = h;
+          }
+
+          if (isNaN(w) || w < 25 || w > 250) {
+            weightError.textContent = 'Masukkan berat badan antara 25 – 250 kg.';
+            weightInput.classList.add('is-invalid');
+            valid = false;
+          } else {
+            weightError.textContent = '';
+            weightInput.classList.remove('is-invalid');
+            state.weight = w;
+          }
+
+          if (isNaN(a) || a < 15 || a > 100) {
+            ageError.textContent = 'Masukkan usia antara 15 – 100 tahun.';
+            ageInput.classList.add('is-invalid');
+            valid = false;
+          } else {
+            ageError.textContent = '';
+            ageInput.classList.remove('is-invalid');
+            state.age = a;
+          }
+
+          var act = parseFloat(activitySelect.value);
+          if (!isNaN(act)) {
+            state.activity = act;
+          }
+
+          return valid;
+        }
+
+        function getCategoryDetails(bmi, weight, minHealthy, maxHealthy) {
+          if (bmi < 18.5) {
+            var gainNeeded = Math.max(0.1, minHealthy - weight).toFixed(1);
+            return {
+              band: 'kurus',
+              icon: '▼',
+              title: 'Kurus (Berat Badan Kurang)',
+              scaleLabel: 'Kurus (< 18.5)',
+              summary:
+                'Berat badan Anda berada di bawah rentang normal BMI. Dibutuhkan sekitar +' +
+                gainNeeded +
+                ' kg untuk masuk ke batas bawah berat badan ideal.',
+              adviceTitle: 'Saran Menaikkan Berat Badan Secara Sehat',
+              adviceLead:
+                'Fokus pada surplus kalori bertahap (+300 s.d. +500 kkal/hari) dari makanan padat gizi untuk menaikkan berat badan dan massa otot secara sehat.',
+              tips: [
+                'Utamakan sumber protein hewani dan nabati di setiap makan utama agar kenaikan berat badan terarah ke massa otot.',
+                'Makan 4–5 kali sehari dengan tambahan camilan padat nutrisi seperti alpukat, kacang-kacangan, atau pisang.',
+                'Kombinasikan asupan kalori dengan latihan beban 3–4 kali seminggu dan tidur cukup.',
+              ],
+              foodKicker: 'Panduan Makan · Kategori Kurus',
+              foodTitle: 'Daftar Makanan Padat Kalori & Bernutrisi',
+              foodLead:
+                'Pilih bahan makanan alami yang tinggi energi sekaligus kaya protein, lemak tak jenuh, vitamin, dan mineral agar kenaikan berat badan lebih berkualitas.',
+              foods: [
+                { name: 'Alpukat', desc: 'Kaya lemak tak jenuh tunggal sehat, serat, kalium, dan kalori alami.' },
+                { name: 'Kacang-kacangan (Almond, Kenari, Kacang Tanah)', desc: 'Sumber energi padat, protein nabati, dan lemak sehat untuk camilan.' },
+                { name: 'Dada Ayam', desc: 'Protein tinggi tanpa lemak berlebih untuk mendukung pembentukan massa otot.' },
+                { name: 'Telur Utuh', desc: 'Mengandung protein lengkap, vitamin D, kolin, dan lemak sehat dalam kuning telur.' },
+                { name: 'Nasi Merah', desc: 'Karbohidrat kompleks dengan serat dan energi stabil untuk aktivitas serta latihan.' },
+                { name: 'Pisang', desc: 'Sumber karbohidrat cepat serap dan kalium, cocok sebelum atau sesudah latihan.' },
+                { name: 'Susu & Olahannya (Susu Full Cream / Yogurt)', desc: 'Menambah asupan kalori cair, protein kasein/whey, kalsium, dan vitamin D.' },
+              ],
+              limitFoods: [],
+              workoutKicker: 'Rekomendasi Olahraga · Kategori Kurus',
+              workoutTitle: 'Fokus Latihan Beban & Penguatan Otot',
+              workoutLead:
+                'Prioritaskan latihan kekuatan agar surplus kalori diubah menjadi massa otot, bukan sekadar penumpukan lemak.',
+              workouts: [
+                'Latihan beban (strength training) 3–4 kali/minggu selama 40–55 menit dengan gerakan majemuk seperti squat, push-up, lunges, dan row.',
+                'Terapkan beban progresif secara bertahap (tambah repetisi atau beban ringan setiap 1–2 minggu).',
+                'Batasi kardio intensitas tinggi berlebihan; cukup jalan santai 15–20 menit sebagai pemanasan dan kesehatan jantung.',
+                'Berikan jeda istirahat minimal 48 jam bagi kelompok otot yang sama agar pemulihan dan pertumbuhan otot optimal.',
+              ],
+            };
+          }
+
+          if (bmi < 25) {
+            return {
+              band: 'ideal',
+              icon: '●',
+              title: 'Ideal (Normal)',
+              scaleLabel: 'Ideal (18.5 – 24.9)',
+              summary:
+                'Berat badan Anda sudah proporsional dan berada di zona sehat BMI (' +
+                minHealthy.toFixed(1) +
+                ' – ' +
+                maxHealthy.toFixed(1) +
+                ' kg).',
+              adviceTitle: 'Saran Mempertahankan Berat Badan Ideal',
+              adviceLead:
+                'Pertahankan asupan kalori seimbang sesuai TDEE agar komposisi tubuh, kebugaran jantung, dan massa otot tetap stabil.',
+              tips: [
+                'Jaga porsi makan seimbang dengan setengah piring sayur dan buah, seperempat protein, dan seperempat karbohidrat kompleks.',
+                'Rutin berolahraga minimal 150 menit per minggu (kombinasi latihan aerobik dan kekuatan otot).',
+                'Pantau berat badan dan lingkar pinggang secara berkala setiap 1–2 minggu.',
+              ],
+              foodKicker: 'Panduan Makan · Kategori Ideal',
+              foodTitle: 'Panduan Makanan Gizi Seimbang',
+              foodLead:
+                'Pertahankan variasi bahan makanan utuh agar kebutuhan makronutrisi dan mikronutrisi harian terpenuhi tanpa kelebihan kalori.',
+              foods: [
+                { name: 'Karbohidrat Kompleks (Nasi Merah, Oatmeal, Kentang, Ubi)', desc: 'Menjaga energi stabil sepanjang hari dan mendukung fungsi pencernaan.' },
+                { name: 'Protein Berkualitas (Ikan, Dada Ayam, Telur, Tahu & Tempe)', desc: 'Mempertahankan massa otot dan metabolisme tubuh tetap aktif.' },
+                { name: 'Sayuran & Buah Berwarna', desc: 'Memenuhi kebutuhan serat, antioksidan, vitamin C, dan kalium harian.' },
+                { name: 'Lemak Sehat Secukupnya (Alpukat, Minyak Zaitun, Kacang-kacangan)', desc: 'Mendukung kesehatan hormon, jantung, dan penyerapan vitamin larut lemak.' },
+              ],
+              limitFoods: [],
+              workoutKicker: 'Rekomendasi Olahraga · Kategori Ideal',
+              workoutTitle: 'Kombinasi Kardio & Latihan Kekuatan Seimbang',
+              workoutLead:
+                'Gabungkan latihan kebugaran kardiorespirasi dengan latihan kekuatan untuk menjaga stamina dan komposisi tubuh.',
+              workouts: [
+                'Latihan aerobik/kardio intensitas sedang 150 menit/minggu (lari santai, jalan cepat, bersepeda, atau berenang).',
+                'Latihan kekuatan seluruh tubuh 2–3 kali/minggu (kombinasi bodyweight atau beban ringan-sedang).',
+                'Sertakan latihan fleksibilitas dan mobilitas seperti peregangan atau yoga 1–2 kali/minggu untuk menjaga kelenturan sendi.',
+              ],
+            };
+          }
+
+          var isObese = bmi >= 30;
+          var loseNeeded = Math.max(0.1, weight - maxHealthy).toFixed(1);
+          return {
+            band: isObese ? 'obesitas' : 'berlebih',
+            icon: '▲',
+            title: isObese ? 'Berlebih (Obesitas)' : 'Berlebih (Overweight)',
+            scaleLabel: isObese ? 'Berlebih · Obesitas (≥ 30.0)' : 'Berlebih (25.0 – 29.9)',
+            summary: isObese
+              ? 'Indeks massa tubuh Anda masuk kategori obesitas. Target awal yang aman adalah menurunkan 5–10% berat badan, dan bertahap menuju selisih ' +
+                loseNeeded +
+                ' kg ke batas ideal.'
+              : 'Berat badan Anda di atas rentang ideal BMI. Menurunkan sekitar ' +
+                loseNeeded +
+                ' kg secara bertahap akan membawa Anda masuk ke zona normal.',
+            adviceTitle: isObese
+              ? 'Saran Pengelolaan Berat Badan Terarah'
+              : 'Saran Menurunkan Berat Badan Secara Aman',
+            adviceLead:
+              'Terapkan defisit kalori aman sekitar -400 s.d. -500 kkal/hari dari TDEE agar lemak berkurang bertahap tanpa mengorbankan energi harian.',
+            tips: isObese
+              ? [
+                  'Prioritaskan makanan tinggi serat dan protein agar rasa kenyang bertahan lebih lama meski porsi kalori dikurangi.',
+                  'Mulai olahraga berdampak rendah pada sendi seperti jalan cepat, bersepeda statis, atau berenang secara rutin.',
+                  'Pertimbangkan pemantauan dokter atau ahli gizi untuk evaluasi tekanan darah, gula darah, dan target bertahap.',
+                ]
+              : [
+                  'Ganti camilan manis dan gorengan dengan makanan utuh tinggi serat serta protein tanpa lemak.',
+                  'Kombinasikan aktivitas jalan kaki harian dengan kardio low-impact dan latihan kekuatan dasar 3–4 kali seminggu.',
+                  'Makan perlahan dan hentikan asupan kalori cair dari minuman manis.',
+                ],
+            foodKicker: isObese ? 'Panduan Makan · Kategori Berlebih (Obesitas)' : 'Panduan Makan · Kategori Berlebih',
+            foodTitle: 'Makanan Rendah Kalori, Tinggi Serat & Mengenyangkan',
+            foodLead:
+              'Fokus pada makanan bervolume besar namun rendah kepadatan kalori agar Anda tetap kenyang saat menjalani defisit kalori aman.',
+            foods: [
+              { name: 'Sayuran Hijau (Bayam, Brokoli, Sawi, Selada)', desc: 'Sangat rendah kalori, kaya serat, vitamin, dan menambah volume porsi makan.' },
+              { name: 'Dada Ayam Panggang / Rebus', desc: 'Sumber protein tinggi yang memberi efek kenyang lama tanpa tambahan lemak gorengan.' },
+              { name: 'Ikan (Kembung, Tuna, Salmon, Tongkol)', desc: 'Protein berkualitas dan asam lemak omega-3 yang baik untuk kesehatan metabolik.' },
+              { name: 'Tahu & Tempe (Kukus / Panggang)', desc: 'Protein nabati rendah kalori yang ekonomis, mengenyangkan, dan kaya zat besi.' },
+              { name: 'Oatmeal', desc: 'Karbohidrat kompleks tinggi serat larut beta-glukan untuk menjaga gula darah dan rasa kenyang.' },
+              { name: 'Buah Beri & Apel', desc: 'Manis alami dengan kalori terkendali serta serat pektin yang membantu mengontrol nafsu makan.' },
+            ],
+            limitFoods: [
+              'Minuman berpemanis (teh kemasan manis, soda, boba, kopi susu tinggi gula) yang menyumbang kalori cepat tanpa rasa kenyang.',
+              'Gorengan dan makanan tinggi lemak jenuh atau minyak berulang.',
+              'Makanan ultra-proses (keripik kemasan, sosis/nugget berlebihan, mi instan tinggi natrium).',
+              'Kue manis, pastry, dan makanan bertepung halus serta gula tambahan tinggi.',
+            ],
+            workoutKicker: isObese ? 'Rekomendasi Olahraga · Kategori Berlebih (Obesitas)' : 'Rekomendasi Olahraga · Kategori Berlebih',
+            workoutTitle: 'Kardio Low-Impact + Latihan Kekuatan Dasar',
+            workoutLead:
+              'Olahraga berdampak rendah melindungi lutut dan pergelangan kaki dari beban berlebih sambil membakar kalori dan menjaga massa otot.',
+            workouts: [
+              'Kardio low-impact 30–45 menit, 4–5 kali/minggu: jalan cepat di permukaan rata, bersepeda santai/statis, atau berenang/senam air.',
+              'Latihan kekuatan dasar (bodyweight) 2–3 kali/minggu: wall push-up, chair squat, glute bridge, dan plank lutut untuk menjaga metabolisme otot.',
+              'Tingkatkan aktivitas harian non-olahraga (NEAT), misalnya memilih tangga atau berjalan kaki 6.000–8.000 langkah per hari secara bertahap.',
+            ],
+          };
+        }
+
+        function mapBmiToPercent(bmi) {
+          var clamped = clamp(bmi, 10, 40);
+          var pct = (clamped / 40) * 100;
+          return clamp(pct, 3, 97);
+        }
+
+        function updateActiveTableRow(activeBand) {
+          var rows = tableBody.querySelectorAll('tr');
+          for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var band = row.getAttribute('data-band');
+            var statusCell = row.children[1];
+            var baseLabel = statusCell.textContent.replace('(Posisi Anda)', '').trim();
+            if (band === activeBand) {
+              row.classList.add('is-active');
+              statusCell.innerHTML = baseLabel + ' <span class="active-indicator">(Posisi Anda)</span>';
+            } else {
+              row.classList.remove('is-active');
+              statusCell.textContent = baseLabel;
+            }
+          }
+        }
+
+        function renderCalories(band, weight, height, age, gender, activity) {
+          // Rumus Mifflin-St Jeor
+          var genderOffset = gender === 'male' ? 5 : -161;
+          var bmr = 10 * weight + 6.25 * height - 5 * age + genderOffset;
+          var tdee = bmr * activity;
+
+          activityFactorLabel.textContent = 'Faktor aktivitas × ' + activity;
+          bmrValueEl.textContent = formatInt(bmr) + ' kkal';
+          tdeeValueEl.textContent = formatInt(tdee) + ' kkal';
+
+          if (band === 'kurus') {
+            var minSurplus = tdee + 300;
+            var maxSurplus = tdee + 500;
+            targetCalLabel.textContent = 'Target Kalori Surplus';
+            targetCalValue.textContent = formatInt(minSurplus) + ' – ' + formatInt(maxSurplus) + ' kkal';
+            targetCalSub.textContent = '+300 s.d. +500 kkal/hari dari TDEE';
+            calorieNote.textContent =
+              'Untuk menaikkan berat badan sekitar 0.25–0.5 kg per minggu secara sehat, targetkan asupan ' +
+              formatInt(minSurplus) +
+              ' – ' +
+              formatInt(maxSurplus) +
+              ' kkal per hari.';
+          } else if (band === 'ideal') {
+            targetCalLabel.textContent = 'Kalori Maintenance';
+            targetCalValue.textContent = formatInt(tdee) + ' kkal';
+            targetCalSub.textContent = 'Sesuai TDEE untuk menjaga berat stabil';
+            calorieNote.textContent =
+              'Berat badan Anda sudah ideal. Konsumsi sekitar ' +
+              formatInt(tdee) +
+              ' kkal/hari menjaga keseimbangan energi dan stabilitas berat badan.';
+          } else {
+            var safeFloor = gender === 'male' ? 1500 : 1200;
+            var rawMinDeficit = tdee - 500;
+            var rawMaxDeficit = tdee - 400;
+            var minDeficit = Math.max(safeFloor, rawMinDeficit);
+            var maxDeficit = Math.max(safeFloor, rawMaxDeficit);
+
+            targetCalLabel.textContent = 'Batas Maksimal Defisit Aman';
+            if (minDeficit === maxDeficit) {
+              targetCalValue.textContent = formatInt(maxDeficit) + ' kkal';
+              targetCalSub.textContent = 'Batas minimal aman (' + formatInt(safeFloor) + ' kkal/hari)';
+              calorieNote.textContent =
+                'Pengurangan 400–500 kkal dari TDEE Anda menyentuh batas bawah aman. Jaga asupan tidak di bawah ' +
+                formatInt(safeFloor) +
+                ' kkal/hari dan tingkatkan aktivitas fisik bertahap.';
+            } else {
+              targetCalValue.textContent = formatInt(minDeficit) + ' – ' + formatInt(maxDeficit) + ' kkal';
+              targetCalSub.textContent = 'Defisit -400 s.d. -500 kkal dari TDEE';
+              calorieNote.textContent =
+                'Untuk menurunkan lemak secara aman tanpa lemas, batasi asupan harian maksimal ' +
+                formatInt(maxDeficit) +
+                ' kkal (rentang defisit aman ' +
+                formatInt(minDeficit) +
+                ' – ' +
+                formatInt(maxDeficit) +
+                ' kkal/hari).';
+            }
+          }
+        }
+
+        function renderDynamicGuides(details, weight, age) {
+          foodKicker.textContent = details.foodKicker;
+          foodTitle.textContent = details.foodTitle;
+          foodLead.textContent = details.foodLead;
+
+          foodList.innerHTML = '';
+          for (var i = 0; i < details.foods.length; i++) {
+            var item = details.foods[i];
+            var li = document.createElement('li');
+            li.className = 'food-item';
+            var nameEl = document.createElement('span');
+            nameEl.className = 'food-name';
+            nameEl.textContent = item.name;
+            var descEl = document.createElement('span');
+            descEl.className = 'food-desc';
+            descEl.textContent = item.desc;
+            li.appendChild(nameEl);
+            li.appendChild(descEl);
+            foodList.appendChild(li);
+          }
+
+          if (details.limitFoods && details.limitFoods.length > 0) {
+            limitBlock.hidden = false;
+            limitList.innerHTML = '';
+            for (var j = 0; j < details.limitFoods.length; j++) {
+              var lLi = document.createElement('li');
+              lLi.textContent = details.limitFoods[j];
+              limitList.appendChild(lLi);
+            }
+          } else {
+            limitBlock.hidden = true;
+            limitList.innerHTML = '';
+          }
+
+          workoutKicker.textContent = details.workoutKicker;
+          workoutTitle.textContent = details.workoutTitle;
+          workoutLead.textContent = details.workoutLead;
+
+          workoutList.innerHTML = '';
+          for (var k = 0; k < details.workouts.length; k++) {
+            var wLi = document.createElement('li');
+            wLi.textContent = details.workouts[k];
+            workoutList.appendChild(wLi);
+          }
+
+          // Hydration: ~30-35 ml x weight (kg)
+          var waterMinMl = Math.round(weight * 30);
+          var waterMaxMl = Math.round(weight * 35);
+          var waterMinL = (waterMinMl / 1000).toFixed(1);
+          var waterMaxL = (waterMaxMl / 1000).toFixed(1);
+          waterVal.textContent = formatInt(waterMinMl) + ' – ' + formatInt(waterMaxMl) + ' ml';
+          waterNote.textContent =
+            'Setara ' +
+            waterMinL +
+            ' – ' +
+            waterMaxL +
+            ' liter/hari (30–35 ml × ' +
+            weight.toFixed(1) +
+            ' kg). Tambah 350–500 ml saat olahraga.';
+
+          // Sleep recommendation based on age
+          if (age <= 17) {
+            sleepVal.textContent = '8 – 10 jam/malam';
+            sleepNote.textContent =
+              'Pada usia remaja (' +
+              age +
+              ' thn), tidur 8–10 jam mendukung pertumbuhan, pemulihan otot, dan metabolisme energi.';
+          } else if (age <= 64) {
+            sleepVal.textContent = '7 – 9 jam/malam';
+            sleepNote.textContent =
+              'Tidur berkualitas 7–9 jam membantu menjaga hormon pengatur nafsu makan (leptin & ghrelin) dan pemulihan tubuh.';
+          } else {
+            sleepVal.textContent = '7 – 8 jam/malam';
+            sleepNote.textContent =
+              'Tidur teratur 7–8 jam membantu menjaga kebugaran jantung, imunitas, dan kestabilan berat badan di usia lanjut.';
+          }
+        }
+
+        function calculateAndRender() {
+          if (!validateInputs()) {
+            return;
+          }
+
+          var heightM = state.height / 100;
+          var bmi = state.weight / (heightM * heightM);
+
+          // Rumus Broca
+          var baseBroca = state.height - 100;
+          var brocaFactor = state.gender === 'male' ? 0.9 : 0.85;
+          var brocaIdeal = Math.max(0, baseBroca * brocaFactor);
+
+          var minHealthyWeight = 18.5 * heightM * heightM;
+          var maxHealthyWeight = 24.9 * heightM * heightM;
+
+          var details = getCategoryDetails(bmi, state.weight, minHealthyWeight, maxHealthyWeight);
+          var genderText = state.gender === 'male' ? 'Laki-laki' : 'Perempuan';
+
+          var heightDisplay = Number.isInteger(state.height)
+            ? state.height.toFixed(0)
+            : state.height.toFixed(1);
+
+          // Status banner
+          statusBanner.setAttribute('data-status', details.band);
+          statusIcon.textContent = details.icon;
+          statusText.textContent = details.title;
+          statusMeta.textContent =
+            genderText + ' · ' + state.age + ' thn · ' + heightDisplay + ' cm · ' + state.weight.toFixed(1) + ' kg';
+          statusSummary.textContent = details.summary;
+
+          // Numeric metrics
+          bmiValueEl.textContent = bmi.toFixed(1);
+          bmiRangeText.textContent =
+            'Rentang sehat untuk tinggi Anda: ' +
+            minHealthyWeight.toFixed(1) +
+            ' – ' +
+            maxHealthyWeight.toFixed(1) +
+            ' kg';
+
+          brocaValueEl.textContent = brocaIdeal.toFixed(1);
+          var diffBroca = state.weight - brocaIdeal;
+          if (Math.abs(diffBroca) < 0.15) {
+            brocaDiffText.textContent = 'Sesuai tepat dengan target Broca (' + genderText.toLowerCase() + ')';
+          } else if (diffBroca > 0) {
+            brocaDiffText.textContent =
+              'Selisih +' + diffBroca.toFixed(1) + ' kg di atas target Broca (' + genderText.toLowerCase() + ')';
+          } else {
+            brocaDiffText.textContent =
+              'Selisih ' + diffBroca.toFixed(1) + ' kg di bawah target Broca (' + genderText.toLowerCase() + ')';
+          }
+
+          // Calories (BMR & TDEE)
+          renderCalories(details.band, state.weight, state.height, state.age, state.gender, state.activity);
+
+          // Gauge marker
+          scaleCategoryLabel.textContent = details.scaleLabel;
+          scaleMarkerVal.textContent = bmi.toFixed(1);
+          scaleMarker.style.transform = 'translateX(' + mapBmiToPercent(bmi).toFixed(2) + '%)';
+
+          // Advice
+          adviceHeading.textContent = details.adviceTitle;
+          adviceLead.textContent = details.adviceLead;
+          adviceList.innerHTML = '';
+          for (var i = 0; i < details.tips.length; i++) {
+            var li = document.createElement('li');
+            li.textContent = details.tips[i];
+            adviceList.appendChild(li);
+          }
+
+          // Dynamic guides (nutrition, workout, water, sleep)
+          renderDynamicGuides(details, state.weight, state.age);
+
+          // Highlight active row in BMI table
+          updateActiveTableRow(details.band);
+        }
+
+        // Event bindings
+        maleBtn.addEventListener('click', function () {
+          setGender('male');
+        });
+        femaleBtn.addEventListener('click', function () {
+          setGender('female');
+        });
+        function handleGenderKeydown(e) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            var next = state.gender === 'male' ? 'female' : 'male';
+            setGender(next);
+            (next === 'male' ? maleBtn : femaleBtn).focus();
+          }
+        }
+        maleBtn.addEventListener('keydown', handleGenderKeydown);
+        femaleBtn.addEventListener('keydown', handleGenderKeydown);
+
+        heightInput.addEventListener('input', function () {
+          var val = parseFloat(heightInput.value);
+          if (!isNaN(val)) {
+            heightSlider.value = String(clamp(val, 120, 220));
+          }
+          calculateAndRender();
+        });
+
+        heightSlider.addEventListener('input', function () {
+          heightInput.value = heightSlider.value;
+          calculateAndRender();
+        });
+
+        weightInput.addEventListener('input', function () {
+          var val = parseFloat(weightInput.value);
+          if (!isNaN(val)) {
+            weightSlider.value = String(clamp(val, 30, 160));
+          }
+          calculateAndRender();
+        });
+
+        weightSlider.addEventListener('input', function () {
+          weightInput.value = weightSlider.value;
+          calculateAndRender();
+        });
+
+        ageInput.addEventListener('input', function () {
+          calculateAndRender();
+        });
+
+        activitySelect.addEventListener('change', function () {
+          calculateAndRender();
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (validateInputs()) {
+            calculateAndRender();
+            if (window.innerWidth < 960) {
+              document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          heightInput.value = '170';
+          heightSlider.value = '170';
+          weightInput.value = '65';
+          weightSlider.value = '65';
+          ageInput.value = '25';
+          activitySelect.value = '1.375';
+          setGender('male');
+        });
+
+        // Initial render
+        calculateAndRender();
+      })();
+    </script>
+  </body>
+</html>

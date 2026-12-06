@@ -1,0 +1,6 @@
+{
+  "name": "TimbangIdeal — Kalkulator Berat Badan Ideal",
+  "description": "Kalkulator berat badan ideal menggunakan metode BMI (Body Mass Index) dan rumus Broca untuk laki-laki dan perempuan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
