@@ -21,6 +21,19 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('timbangideal_theme_v1');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <style>
       :root {
         --bg-canvas: #ffffff;
@@ -36,8 +49,10 @@
 
         --green-primary: #15803d;
         --green-hover: #166534;
+        --green-ink: #15803d;
         --green-soft: #ecfdf5;
         --green-border: #bbf7d0;
+        --green-chart-fill: rgba(21, 128, 61, 0.12);
 
         --status-kurus-fg: #0369a1;
         --status-kurus-bg: #f0f9ff;
@@ -55,11 +70,57 @@
         --status-obesitas-bg: #fef2f2;
         --status-obesitas-border: #fecaca;
 
+        --danger-fg: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+
         --radius-lg: 16px;
         --radius-md: 12px;
         --radius-sm: 8px;
         --shadow-card: 0 1px 2px rgba(15, 36, 25, 0.04), 0 8px 24px -12px rgba(15, 36, 25, 0.08);
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html[data-theme='dark'] {
+        --bg-canvas: #0b1410;
+        --bg-subtle: #111e18;
+        --bg-surface: #13211a;
+        --bg-muted: #1b2d24;
+        --border-hairline: #23382d;
+        --border-strong: #324f40;
+
+        --ink-primary: #edf6f0;
+        --ink-secondary: #b9ccc0;
+        --ink-muted: #849d8e;
+
+        --green-primary: #16a34a;
+        --green-hover: #22c55e;
+        --green-ink: #4ade80;
+        --green-soft: rgba(34, 197, 94, 0.14);
+        --green-border: rgba(74, 222, 128, 0.35);
+        --green-chart-fill: rgba(74, 222, 128, 0.14);
+
+        --status-kurus-fg: #38bdf8;
+        --status-kurus-bg: rgba(14, 165, 233, 0.12);
+        --status-kurus-border: rgba(56, 189, 248, 0.3);
+
+        --status-ideal-fg: #4ade80;
+        --status-ideal-bg: rgba(34, 197, 94, 0.12);
+        --status-ideal-border: rgba(74, 222, 128, 0.32);
+
+        --status-berlebih-fg: #fbbf24;
+        --status-berlebih-bg: rgba(245, 158, 11, 0.12);
+        --status-berlebih-border: rgba(251, 191, 36, 0.32);
+
+        --status-obesitas-fg: #f87171;
+        --status-obesitas-bg: rgba(239, 68, 68, 0.12);
+        --status-obesitas-border: rgba(248, 113, 113, 0.32);
+
+        --danger-fg: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.14);
+        --danger-border: rgba(248, 113, 113, 0.35);
+
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
       }
 
       *,
@@ -197,8 +258,52 @@
       }
 
       .nav-links a:hover {
-        color: var(--green-primary);
-        border-bottom-color: var(--green-primary);
+        color: var(--green-ink);
+        border-bottom-color: var(--green-ink);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 8px 13px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition:
+          background-color 160ms var(--ease-out),
+          border-color 160ms var(--ease-out),
+          color 160ms var(--ease-out);
+      }
+
+      .theme-toggle:hover {
+        background-color: var(--bg-subtle);
+        border-color: var(--green-ink);
+      }
+
+      .theme-toggle-text {
+        display: none;
+      }
+
+      @media (min-width: 520px) {
+        .theme-toggle-text {
+          display: inline;
+        }
       }
 
       .header-cta {
@@ -244,7 +349,7 @@
       .hero-kicker {
         font-size: 0.875rem;
         font-weight: 600;
-        color: var(--green-primary);
+        color: var(--green-ink);
         margin: 0 0 8px 0;
       }
 
@@ -384,7 +489,7 @@
 
       .segmented-btn[aria-checked='true'] {
         background-color: var(--bg-surface);
-        color: var(--green-primary);
+        color: var(--green-ink);
         border-color: var(--green-border);
         box-shadow: 0 1px 3px rgba(15, 36, 25, 0.06);
       }
@@ -526,6 +631,23 @@
         color: var(--status-obesitas-fg);
         font-weight: 500;
         min-height: 18px;
+      }
+
+      .inline-helper-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--green-ink);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        white-space: nowrap;
+      }
+
+      .inline-helper-btn:hover {
+        opacity: 0.85;
       }
 
       /* Action Buttons */
@@ -795,7 +917,7 @@
       }
 
       .calorie-stat.is-target .calorie-stat-val {
-        color: var(--green-primary);
+        color: var(--green-ink);
       }
 
       .calorie-stat-sub {
@@ -807,6 +929,123 @@
         margin: 0;
         font-size: 0.8125rem;
         color: var(--ink-secondary);
+      }
+
+      /* Macros & Target Time Sections inside Result Panel */
+      .macro-section,
+      .timeline-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .macro-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .macro-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .macro-item:not(:first-child) {
+        padding-left: 12px;
+        border-left: 1px solid var(--border-hairline);
+      }
+
+      .macro-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .macro-val {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        line-height: 1.25;
+      }
+
+      .macro-sub {
+        font-size: 0.75rem;
+        color: var(--ink-secondary);
+      }
+
+      .timeline-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 600px) {
+        .timeline-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+      }
+
+      .timeline-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      @media (min-width: 600px) {
+        .timeline-stat:last-child {
+          padding-left: 16px;
+          border-left: 1px solid var(--border-hairline);
+        }
+      }
+
+      .result-footer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--green-border);
+        background-color: var(--green-soft);
+        color: var(--green-ink);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color 160ms var(--ease-out),
+          border-color 160ms var(--ease-out),
+          transform 120ms var(--ease-out);
+      }
+
+      .copy-btn:hover {
+        border-color: var(--green-ink);
+      }
+
+      .copy-btn.is-copied {
+        background-color: var(--green-primary);
+        border-color: var(--green-primary);
+        color: #ffffff;
+      }
+
+      .copy-status {
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
       }
 
       /* BMI Visual Spectrum Scale */
@@ -987,7 +1226,7 @@
       .formula-line {
         font-family: 'JetBrains Mono', ui-monospace, monospace;
         font-size: 0.8125rem;
-        color: var(--green-primary);
+        color: var(--green-ink);
         background-color: var(--bg-subtle);
         border: 1px solid var(--border-hairline);
         border-radius: var(--radius-sm);
@@ -1026,7 +1265,7 @@
       .guide-kicker {
         font-size: 0.8125rem;
         font-weight: 600;
-        color: var(--green-primary);
+        color: var(--green-ink);
         margin: 0 0 6px 0;
       }
 
@@ -1145,7 +1384,7 @@
       .lifestyle-val {
         font-size: 1.25rem;
         font-weight: 700;
-        color: var(--green-primary);
+        color: var(--green-ink);
       }
 
       .lifestyle-note {
@@ -1203,7 +1442,7 @@
       .micro-role {
         font-size: 0.75rem;
         font-weight: 600;
-        color: var(--green-primary);
+        color: var(--green-ink);
       }
 
       .micro-sources {
@@ -1217,6 +1456,656 @@
         font-size: 0.8125rem;
         color: var(--ink-secondary);
         margin: 0;
+      }
+
+      /* Progress History, Chart & Habits Checklist */
+      .progress-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (min-width: 960px) {
+        .progress-layout {
+          grid-template-columns: 1.35fr 0.65fr;
+          gap: 28px;
+        }
+      }
+
+      .tracker-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .tracker-card {
+          padding: 28px;
+        }
+      }
+
+      .tracker-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .tracker-form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-hairline);
+        margin-bottom: 20px;
+      }
+
+      @media (min-width: 640px) {
+        .tracker-form {
+          grid-template-columns: 1fr 1fr auto;
+          align-items: end;
+        }
+      }
+
+      .date-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color-scheme: light;
+      }
+
+      html[data-theme='dark'] .date-input {
+        color-scheme: dark;
+      }
+
+      .date-input:focus {
+        outline: none;
+        border-color: var(--green-primary);
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+      }
+
+      .chart-container {
+        width: 100%;
+        padding: 14px 0 8px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        margin-bottom: 18px;
+      }
+
+      .chart-top-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .chart-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        margin: 0;
+      }
+
+      .chart-hover-readout {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+      }
+
+      .chart-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+
+      .chart-empty {
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+        background-color: var(--bg-subtle);
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--border-strong);
+      }
+
+      .history-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-danger-ghost {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--danger-border);
+        background-color: var(--danger-bg);
+        color: var(--danger-fg);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 150ms var(--ease-out);
+      }
+
+      .btn-danger-ghost:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-row-del {
+        min-height: 34px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-hairline);
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .btn-row-del:hover {
+        color: var(--danger-fg);
+        border-color: var(--danger-border);
+        background-color: var(--danger-bg);
+      }
+
+      .history-table-wrap {
+        max-height: 290px;
+        overflow-y: auto;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+      }
+
+      .status-text-kurus {
+        color: var(--status-kurus-fg);
+        font-weight: 600;
+      }
+      .status-text-ideal {
+        color: var(--status-ideal-fg);
+        font-weight: 600;
+      }
+      .status-text-berlebih {
+        color: var(--status-berlebih-fg);
+        font-weight: 600;
+      }
+      .status-text-obesitas {
+        color: var(--status-obesitas-fg);
+        font-weight: 600;
+      }
+
+      /* Daily Habits Checklist */
+      .checklist-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .checklist-progress {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--green-ink);
+        white-space: nowrap;
+      }
+
+      .habit-list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 20px 0;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .habit-item {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .habit-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 4px;
+        cursor: pointer;
+        min-height: 48px;
+      }
+
+      .habit-checkbox {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        accent-color: var(--green-primary);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .habit-text-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .habit-title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink-primary);
+        transition: color 150ms var(--ease-out);
+      }
+
+      .habit-sub {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+      }
+
+      .habit-checkbox:checked + .habit-text-wrap .habit-title {
+        text-decoration: line-through;
+        color: var(--ink-muted);
+      }
+
+      /* Strength Protein Calculator inside Result Panel */
+      .strength-protein-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .strength-goal-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      @media (min-width: 600px) {
+        .strength-goal-bar {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .strength-goal-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-subtle);
+        color: var(--ink-secondary);
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 150ms var(--ease-out),
+          background-color 150ms var(--ease-out),
+          color 150ms var(--ease-out);
+      }
+
+      .strength-goal-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--ink-primary);
+      }
+
+      .strength-goal-btn[aria-checked='true'] {
+        background-color: var(--green-soft);
+        border-color: var(--green-primary);
+        color: var(--ink-primary);
+      }
+
+      .strength-goal-name {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: inherit;
+      }
+
+      .strength-goal-btn[aria-checked='true'] .strength-goal-name {
+        color: var(--green-ink);
+      }
+
+      .strength-goal-rate {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .strength-split-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 600px) {
+        .strength-split-grid {
+          grid-template-columns: 1.2fr 0.9fr 0.9fr;
+          gap: 16px;
+        }
+      }
+
+      /* Water Intake Tracker Widget */
+      .tracker-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .water-stats-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 14px 0 10px 0;
+      }
+
+      .water-current-val {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--green-ink);
+        line-height: 1.2;
+      }
+
+      .water-target-text {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+      }
+
+      .water-progress-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background-color: var(--bg-muted);
+        border: 1px solid var(--border-hairline);
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+
+      .water-progress-fill {
+        height: 100%;
+        width: 0%;
+        background-color: var(--green-primary);
+        transition: width 260ms var(--ease-out);
+      }
+
+      .water-btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .btn-water-add {
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--green-border);
+        background-color: var(--green-soft);
+        color: var(--green-ink);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 150ms var(--ease-out),
+          border-color 150ms var(--ease-out),
+          transform 120ms var(--ease-out);
+      }
+
+      .btn-water-add:hover {
+        border-color: var(--green-ink);
+      }
+
+      .btn-water-add:active {
+        transform: scale(0.98);
+      }
+
+      .water-footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      /* History Export & Import Toolbar */
+      .history-io-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+      }
+
+      .history-io-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-io {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .btn-io:hover:not(:disabled) {
+        border-color: var(--green-primary);
+        color: var(--green-ink);
+      }
+
+      .btn-io:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .history-io-status {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      .history-io-status.is-error {
+        color: var(--danger-fg);
+      }
+
+      .history-io-status.is-success {
+        color: var(--green-ink);
+      }
+
+      /* Portion & Food Swap + Warm-Up & Recovery Section */
+      .practice-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (min-width: 960px) {
+        .practice-grid {
+          grid-template-columns: 1.25fr 0.75fr;
+          gap: 28px;
+        }
+      }
+
+      .swap-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-surface);
+        margin-top: 16px;
+      }
+
+      .swap-group-cell {
+        font-weight: 700;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .swap-portion-note {
+        display: block;
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+        margin-top: 2px;
+      }
+
+      .warmup-phase-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .warmup-phase-item {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .warmup-phase-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .warmup-phase-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .warmup-phase-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .warmup-phase-dur {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--green-ink);
+        white-space: nowrap;
+      }
+
+      .warmup-phase-desc {
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      .recovery-box {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-hairline);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 540px) {
+        .recovery-box {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+      }
+
+      /* Scientific References Grid */
+      .ref-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      @media (min-width: 768px) {
+        .ref-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 22px;
+        }
+      }
+
+      .ref-card {
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .ref-org {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--green-ink);
+        letter-spacing: 0.02em;
+        margin: 0 0 6px 0;
+      }
+
+      .ref-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        margin: 0 0 8px 0;
+        line-height: 1.35;
+      }
+
+      .ref-summary {
+        font-size: 0.875rem;
+        color: var(--ink-secondary);
+        margin: 0;
+      }
+
+      .ref-links {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .ref-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--green-ink);
+        text-decoration: none;
+      }
+
+      .ref-link:hover {
+        text-decoration: underline;
       }
 
       /* BMI Table */
@@ -1264,7 +2153,7 @@
       }
 
       .active-indicator {
-        color: var(--green-primary);
+        color: var(--green-ink);
         font-weight: 700;
         margin-left: 8px;
         font-size: 0.8125rem;
@@ -1315,12 +2204,38 @@
 
         <nav class="nav-links" aria-label="Navigasi utama">
           <a href="#kalkulator">Kalkulator</a>
+          <a href="#progres">Progres</a>
           <a href="#panduan-dinamis">Panduan Nutrisi</a>
-          <a href="#mikronutrisi">Vitamin &amp; Mineral</a>
-          <a href="#kategori">Kategori BMI</a>
+          <a href="#porsi-pemulihan">Porsi &amp; Latihan</a>
+          <a href="#referensi">Referensi</a>
         </nav>
 
-        <a href="#kalkulator" class="header-cta">Mulai Hitung</a>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle"
+            aria-label="Ubah ke mode gelap"
+            aria-pressed="false"
+          >
+            <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span class="theme-toggle-text" id="theme-toggle-label">Mode Gelap</span>
+          </button>
+          <a href="#kalkulator" class="header-cta">Mulai Hitung</a>
+        </div>
       </div>
     </header>
 
@@ -1500,6 +2415,31 @@
                 </div>
               </div>
 
+              <!-- Target Weight -->
+              <div class="field-group">
+                <div class="field-header">
+                  <label for="target-weight-input" class="field-label">Berat Badan Target</label>
+                  <button type="button" id="use-broca-btn" class="inline-helper-btn">
+                    Pakai Target Broca (63.0 kg)
+                  </button>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="target-weight-input"
+                    type="number"
+                    inputmode="decimal"
+                    min="25"
+                    max="250"
+                    step="0.1"
+                    value="63.0"
+                    class="number-input"
+                    aria-describedby="target-weight-error"
+                  />
+                  <span class="input-unit">kg</span>
+                </div>
+                <div id="target-weight-error" class="error-msg" aria-live="polite"></div>
+              </div>
+
               <div class="form-actions">
                 <button type="submit" class="btn-primary">Hitung Berat Ideal</button>
                 <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
@@ -1574,6 +2514,116 @@
               </p>
             </div>
 
+            <!-- Daily Macronutrients -->
+            <div class="macro-section">
+              <div class="calorie-header">
+                <h3 class="calorie-title">Estimasi Makronutrisi Harian</h3>
+                <span class="calorie-formula-note tabular" id="macro-basis-label">Basis: 2.225 kkal/hari (25% P · 45% K · 30% L)</span>
+              </div>
+              <div class="macro-grid">
+                <div class="macro-item">
+                  <span class="macro-label">Protein</span>
+                  <span class="macro-val mono-num" id="macro-protein-val">139 g</span>
+                  <span class="macro-sub tabular" id="macro-protein-sub">25% (556 kkal)</span>
+                </div>
+                <div class="macro-item">
+                  <span class="macro-label">Karbohidrat</span>
+                  <span class="macro-val mono-num" id="macro-carbs-val">250 g</span>
+                  <span class="macro-sub tabular" id="macro-carbs-sub">45% (1.001 kkal)</span>
+                </div>
+                <div class="macro-item">
+                  <span class="macro-label">Lemak</span>
+                  <span class="macro-val mono-num" id="macro-fat-val">74 g</span>
+                  <span class="macro-sub tabular" id="macro-fat-sub">30% (668 kkal)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Strength & Gym Protein Calculator -->
+            <div class="strength-protein-section">
+              <div class="calorie-header">
+                <h3 class="calorie-title">Kebutuhan Protein Fokus Latihan Beban (Gym / Strength)</h3>
+                <span class="calorie-formula-note tabular" id="strength-rate-badge">1.4 – 1.6 g/kg berat badan</span>
+              </div>
+
+              <div class="strength-goal-bar" role="radiogroup" aria-label="Tujuan latihan beban">
+                <button
+                  type="button"
+                  class="strength-goal-btn"
+                  data-strength-goal="maintenance"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  <span class="strength-goal-name">Menjaga Massa Otot</span>
+                  <span class="strength-goal-rate mono-num">Maintenance · 1.4–1.6 g/kg</span>
+                </button>
+                <button
+                  type="button"
+                  class="strength-goal-btn"
+                  data-strength-goal="lean_bulk"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="strength-goal-name">Menaikkan Massa Otot</span>
+                  <span class="strength-goal-rate mono-num">Lean Bulk · 1.6–2.0 g/kg</span>
+                </button>
+                <button
+                  type="button"
+                  class="strength-goal-btn"
+                  data-strength-goal="fat_loss"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="strength-goal-name">Menurunkan Lemak</span>
+                  <span class="strength-goal-rate mono-num">Fat Loss · 1.8–2.2 g/kg</span>
+                </button>
+              </div>
+
+              <div class="strength-split-grid">
+                <div class="calorie-stat is-target">
+                  <span class="calorie-stat-label">Target Protein Harian</span>
+                  <span class="calorie-stat-val mono-num" id="strength-protein-total">91 – 104 g</span>
+                  <span class="calorie-stat-sub tabular" id="strength-protein-sub">Untuk berat 65.0 kg</span>
+                </div>
+                <div class="calorie-stat">
+                  <span class="calorie-stat-label">Porsi 3× Makan</span>
+                  <span class="calorie-stat-val mono-num" id="strength-meal-3">30 – 35 g</span>
+                  <span class="calorie-stat-sub">Per waktu makan utama</span>
+                </div>
+                <div class="calorie-stat">
+                  <span class="calorie-stat-label">Porsi 4× Makan</span>
+                  <span class="calorie-stat-val mono-num" id="strength-meal-4">23 – 26 g</span>
+                  <span class="calorie-stat-sub">3 makan + 1 camilan protein</span>
+                </div>
+              </div>
+              <p class="calorie-note" id="strength-protein-note">
+                Membagi asupan protein merata setiap 3–5 jam membantu mengoptimalkan sintesis protein otot sepanjang hari.
+              </p>
+            </div>
+
+            <!-- Target Weight Timeline Estimator -->
+            <div class="timeline-section">
+              <div class="calorie-header">
+                <h3 class="calorie-title">Target Waktu &amp; Estimasi Perubahan</h3>
+                <span class="calorie-formula-note tabular" id="timeline-target-badge">Target: 63.0 kg</span>
+              </div>
+              <div class="timeline-grid">
+                <div class="timeline-stat">
+                  <span class="calorie-stat-label">Selisih Berat Badan</span>
+                  <span class="calorie-stat-val mono-num" id="timeline-diff-val">-2.0 kg</span>
+                  <span class="calorie-stat-sub" id="timeline-diff-sub">Perlu diturunkan dari 65.0 kg</span>
+                </div>
+                <div class="timeline-stat">
+                  <span class="calorie-stat-label">Estimasi Waktu Tercapai</span>
+                  <span class="calorie-stat-val mono-num" id="timeline-weeks-val">4 – 5 minggu</span>
+                  <span class="calorie-stat-sub tabular" id="timeline-eta-sub">Laju aman ~0.4 – 0.5 kg/minggu</span>
+                </div>
+              </div>
+              <p class="calorie-note" id="timeline-note">
+                Laju perubahan yang sehat adalah sekitar 0.25–0.5 kg per minggu. Hindari perubahan berat terlalu drastis agar massa otot dan metabolisme tetap terjaga.
+              </p>
+            </div>
+
             <!-- BMI Visual Gauge -->
             <div class="scale-block">
               <div class="scale-header">
@@ -1614,6 +2664,215 @@
                 <li>Pantau berat badan secara berkala setiap 1–2 minggu pada waktu yang sama.</li>
               </ul>
             </div>
+
+            <!-- Copy Summary Bar -->
+            <div class="result-footer-actions">
+              <span class="copy-status" id="copy-status" aria-live="polite">
+                Simpan atau bagikan ringkasan hasil perhitungan Anda.
+              </span>
+              <button type="button" id="copy-summary-btn" class="copy-btn">
+                <svg id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span id="copy-btn-text">Salin Ringkasan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Tracker, Chart & Daily Habits Checklist -->
+      <section id="progres" class="info-section white-bg" aria-label="Riwayat Progres dan Kebiasaan Harian">
+        <div class="container">
+          <h2 class="section-heading">Riwayat Progres Berat Badan &amp; Kebiasaan Harian</h2>
+          <p class="section-lead">
+            Catat perkembangan berat badan Anda secara berkala (tersimpan otomatis di browser ini) dan pantau kebiasaan sehat harian.
+          </p>
+
+          <div class="progress-layout">
+            <!-- Weight History & Chart Card -->
+            <div class="tracker-card">
+              <div class="tracker-header">
+                <div>
+                  <h3 class="panel-title">Catat &amp; Pantau Grafik Berat Badan</h3>
+                  <p class="panel-subtitle" style="margin-bottom: 0;">
+                    Status BMI dihitung otomatis menggunakan tinggi badan Anda saat ini.
+                  </p>
+                </div>
+                <div class="history-actions">
+                  <button type="button" id="clear-history-btn" class="btn-danger-ghost" disabled>
+                    Hapus Semua Riwayat
+                  </button>
+                  <button type="button" id="cancel-clear-btn" class="btn-row-del" hidden>
+                    Batal
+                  </button>
+                </div>
+              </div>
+
+              <form id="history-form" class="tracker-form" novalidate>
+                <div class="field-group">
+                  <label for="log-weight-input" class="field-label">Berat Badan (kg)</label>
+                  <div class="input-wrap">
+                    <input
+                      id="log-weight-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="25"
+                      max="250"
+                      step="0.1"
+                      value="65"
+                      class="number-input"
+                    />
+                    <span class="input-unit">kg</span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="log-date-input" class="field-label">Tanggal</label>
+                  <input id="log-date-input" type="date" class="date-input" />
+                </div>
+
+                <button type="submit" class="btn-primary" style="min-width: 150px;">Catat Progres</button>
+              </form>
+              <div id="history-error" class="error-msg" aria-live="polite" style="margin-top: -12px; margin-bottom: 12px;"></div>
+
+              <!-- Chart Area -->
+              <div class="chart-container">
+                <div class="chart-top-bar">
+                  <h4 class="chart-title">Grafik Tren Berat Badan (kg)</h4>
+                  <span class="chart-hover-readout tabular" id="chart-readout">
+                    Tambahkan catatan untuk melihat tren
+                  </span>
+                </div>
+                <div id="chart-wrap"></div>
+              </div>
+
+              <!-- Export & Import Toolbar -->
+              <div class="history-io-bar">
+                <div class="history-io-buttons">
+                  <button type="button" id="export-json-btn" class="btn-io" disabled>Ekspor JSON</button>
+                  <button type="button" id="export-csv-btn" class="btn-io" disabled>Ekspor CSV</button>
+                  <label for="import-history-input" class="btn-io" role="button" tabindex="0" id="import-history-label">
+                    Impor Cadangan (JSON/CSV)
+                  </label>
+                  <input
+                    id="import-history-input"
+                    type="file"
+                    accept=".json,.csv,application/json,text/csv"
+                    hidden
+                  />
+                </div>
+                <p class="history-io-status" id="history-io-status" aria-live="polite">
+                  Cadangkan atau pulihkan riwayat via file JSON/CSV.
+                </p>
+              </div>
+
+              <!-- History Table -->
+              <div class="history-table-wrap" id="history-table-wrap" hidden>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Berat</th>
+                      <th>BMI</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-table-body"></tbody>
+                </table>
+              </div>
+              <p id="history-empty-note" class="calorie-note" style="margin-top: 8px;">
+                Belum ada riwayat pencatatan berat badan. Gunakan formulir di atas untuk mulai mencatat.
+              </p>
+            </div>
+
+            <!-- Right Stack: Water Intake Tracker + Daily Habits Checklist -->
+            <aside class="tracker-stack">
+              <!-- Daily Water Intake Tracker -->
+              <div class="tracker-card">
+                <div class="checklist-header">
+                  <h3 class="panel-title">Pelacak Minum Air Harian</h3>
+                  <span class="checklist-progress mono-num" id="water-pct-label">0%</span>
+                </div>
+                <p class="panel-subtitle" style="margin-bottom: 0;">
+                  Catat konsumsi air putih hari ini. Tersimpan otomatis di browser.
+                </p>
+
+                <div class="water-stats-row">
+                  <span class="water-current-val mono-num" id="water-consumed-val">0 ml</span>
+                  <span class="water-target-text tabular" id="water-target-label">Target: 2.113 ml</span>
+                </div>
+
+                <div
+                  class="water-progress-track"
+                  id="water-progress-bar"
+                  role="progressbar"
+                  aria-label="Progres minum air harian"
+                  aria-valuemin="0"
+                  aria-valuemax="2113"
+                  aria-valuenow="0"
+                >
+                  <div class="water-progress-fill" id="water-progress-fill"></div>
+                </div>
+
+                <div class="water-btn-row">
+                  <button type="button" id="water-add-250" class="btn-water-add">+250 ml (1 Gelas)</button>
+                  <button type="button" id="water-add-500" class="btn-water-add">+500 ml (1 Botol)</button>
+                </div>
+
+                <div class="water-footer-row">
+                  <span class="habit-sub" id="water-tracker-note">Tambah gelas/botol setiap kali minum.</span>
+                  <button type="button" id="water-reset-btn" class="btn-row-del">Reset Harian</button>
+                </div>
+              </div>
+
+              <!-- Daily Habits Checklist Card -->
+              <div class="tracker-card">
+                <div class="checklist-header">
+                  <h3 class="panel-title">Checklist Kebiasaan Harian</h3>
+                  <span class="checklist-progress mono-num" id="habit-progress">0 / 3 selesai</span>
+                </div>
+                <p class="panel-subtitle" style="margin-bottom: 0;">
+                  Tandai kebiasaan utama yang sudah Anda penuhi hari ini.
+                </p>
+
+                <ul class="habit-list" id="habit-list">
+                  <li class="habit-item">
+                    <label class="habit-label">
+                      <input type="checkbox" class="habit-checkbox" data-habit="water" />
+                      <span class="habit-text-wrap">
+                        <span class="habit-title">Memenuhi target minum air putih</span>
+                        <span class="habit-sub tabular" id="habit-water-sub">Target harian: 1.950 – 2.275 ml</span>
+                      </span>
+                    </label>
+                  </li>
+                  <li class="habit-item">
+                    <label class="habit-label">
+                      <input type="checkbox" class="habit-checkbox" data-habit="sleep" />
+                      <span class="habit-text-wrap">
+                        <span class="habit-title">Tidur cukup &amp; berkualitas</span>
+                        <span class="habit-sub" id="habit-sleep-sub">Saran usia Anda: 7 – 9 jam/malam</span>
+                      </span>
+                    </label>
+                  </li>
+                  <li class="habit-item">
+                    <label class="habit-label">
+                      <input type="checkbox" class="habit-checkbox" data-habit="workout" />
+                      <span class="habit-text-wrap">
+                        <span class="habit-title">Olahraga / aktivitas sesuai rekomendasi</span>
+                        <span class="habit-sub" id="habit-workout-sub">Kombinasi kardio &amp; latihan kekuatan seimbang</span>
+                      </span>
+                    </label>
+                  </li>
+                </ul>
+
+                <button type="button" id="reset-habits-btn" class="btn-secondary" style="width: 100%;">
+                  Reset Checklist
+                </button>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
@@ -1730,7 +2989,138 @@
         </div>
       </section>
 
-      <section id="metode" class="info-section">
+      <!-- Portion Reference & Food Swap + Warm-Up & Recovery -->
+      <section id="porsi-pemulihan" class="info-section">
+        <div class="container">
+          <h2 class="section-heading">Referensi Porsi, Penukaran Makanan &amp; Panduan Pemanasan</h2>
+          <p class="section-lead">
+            Gunakan takaran porsi nyata berikut untuk memudahkan penyusunan menu harian, lengkap dengan langkah pemanasan dan pemulihan agar latihan lebih aman dan konsisten.
+          </p>
+
+          <div class="practice-grid">
+            <!-- Portion & Food Swap Table -->
+            <article class="guide-card">
+              <p class="guide-kicker">Referensi Porsi &amp; Food Swap</p>
+              <h3 class="guide-title">Takaran Porsi Nyata &amp; Penukaran Setara Kalori</h3>
+              <p class="guide-lead">
+                Padankan ukuran gram dengan takaran rumah tangga (URT) dan tukar bahan makanan dalam kelompok gizi yang sama agar menu tidak monoton.
+              </p>
+
+              <div class="swap-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kelompok</th>
+                      <th>Porsi Standar (Gram / URT)</th>
+                      <th>Penukaran Setara Kalori</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="swap-group-cell">Protein</td>
+                      <td>
+                        <strong class="mono-num">100 g</strong> dada ayam panggang (~165 kkal)
+                        <span class="swap-portion-note">Setara ~1 telapak tangan tanpa jari</span>
+                      </td>
+                      <td>
+                        120 g ikan fillet/kembung, 2 butir telur utuh + 2 putih telur, 150 g tempe kukus/panggang, atau 220 g tahu putih
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="swap-group-cell">Karbohidrat</td>
+                      <td>
+                        <strong class="mono-num">100 g</strong> nasi merah/putih matang (~130 kkal)
+                        <span class="swap-portion-note">Setara ~1 centong penuh / 1 kepal tangan</span>
+                      </td>
+                      <td>
+                        35–40 g oatmeal kering (~4 sdm), 150 g kentang rebus (1–2 buah sedang), 130 g ubi jalar kukus, atau 2 lembar roti gandum utuh
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="swap-group-cell">Sayur &amp; Serat</td>
+                      <td>
+                        <strong class="mono-num">100–150 g</strong> sayuran hijau matang (~30–45 kkal)
+                        <span class="swap-portion-note">Setara ~1 mangkuk sedang / 2 genggam tangan</span>
+                      </td>
+                      <td>
+                        Brokoli, bayam, sawi hijau, buncis, wortel, kangkung rebus, atau selada/timun segar (200 g mentah)
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="swap-group-cell">Buah &amp; Lemak Sehat</td>
+                      <td>
+                        <strong class="mono-num">100 g</strong> pisang / 1 apel sedang (~85–95 kkal) · <strong class="mono-num">1 sdm</strong> minyak zaitun / <strong class="mono-num">½</strong> alpukat (~120 kkal)
+                        <span class="swap-portion-note">Setara 1 buah ukuran sedang atau 1 ujung ibu jari lemak</span>
+                      </td>
+                      <td>
+                        Buah: 150 g pepaya, 1 buah pir/jeruk besar, atau 150 g stroberi. Lemak: 20 g kacang almond/kenari, atau 1.5 sdm selai kacang alami
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Warm-Up & Recovery Guide -->
+            <article class="guide-card">
+              <p class="guide-kicker">Keamanan &amp; Kualitas Latihan</p>
+              <h3 class="guide-title">Panduan Pemanasan (5–10 Menit) &amp; Pemulihan</h3>
+              <p class="guide-lead">
+                Pemanasan meningkatkan aliran darah ke otot dan pelumasan sendi, sementara pemulihan yang tepat mencegah cedera dan menjaga progres kekuatan.
+              </p>
+
+              <ul class="warmup-phase-list">
+                <li class="warmup-phase-item">
+                  <div class="warmup-phase-head">
+                    <span class="warmup-phase-title">1. Kardio Ringan &amp; Suhu Tubuh</span>
+                    <span class="warmup-phase-dur mono-num">3 – 4 menit</span>
+                  </div>
+                  <p class="warmup-phase-desc">
+                    Jalan cepat di tempat, jumping jacks intensitas ringan, atau kayuh sepeda santai hingga napas sedikit meningkat tanpa kelelahan.
+                  </p>
+                </li>
+                <li class="warmup-phase-item">
+                  <div class="warmup-phase-head">
+                    <span class="warmup-phase-title">2. Mobilitas Sendi Dinamis</span>
+                    <span class="warmup-phase-dur mono-num">3 – 4 menit</span>
+                  </div>
+                  <p class="warmup-phase-desc">
+                    Putaran bahu (arm circles), rotasi pinggul, leg swings depan-samping, dan cat-cow atau torso twist agar sendi siap bergerak penuh.
+                  </p>
+                </li>
+                <li class="warmup-phase-item">
+                  <div class="warmup-phase-head">
+                    <span class="warmup-phase-title">3. Aktivasi &amp; Set Pemanasan</span>
+                    <span class="warmup-phase-dur mono-num">2 – 3 menit</span>
+                  </div>
+                  <p class="warmup-phase-desc">
+                    Sebelum latihan beban: lakukan 1–2 set ringan (50% beban kerja, 8–10 repetisi). Sebelum kardio: mulai 2 menit pace santai sebelum masuk tempo utama.
+                  </p>
+                </li>
+              </ul>
+
+              <div class="recovery-box">
+                <div class="lifestyle-item">
+                  <span class="lifestyle-label">Jeda Istirahat Antarset</span>
+                  <span class="lifestyle-val mono-num">60–90 dtk · 2–3 mnt</span>
+                  <p class="lifestyle-note">
+                    60–90 detik untuk latihan isolasi/hipertrofi sedang; 2–3 menit untuk gerakan majemuk berat (squat, deadlift, bench press).
+                  </p>
+                </div>
+                <div class="lifestyle-item">
+                  <span class="lifestyle-label">Hari Istirahat (Rest Day)</span>
+                  <span class="lifestyle-val mono-num">1–2 hari/minggu</span>
+                  <p class="lifestyle-note">
+                    Beri jeda ~48 jam untuk kelompok otot yang sama. Otot pulih dan berkembang justru saat istirahat dan tidur cukup.
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="metode" class="info-section white-bg">
         <div class="container">
           <h2 class="section-heading">Dua Metode Pengukuran yang Saling Melengkapi</h2>
           <p class="section-lead">
@@ -1759,7 +3149,7 @@
         </div>
       </section>
 
-      <section id="kategori" class="info-section white-bg">
+      <section id="kategori" class="info-section">
         <div class="container">
           <h2 class="section-heading">Klasifikasi Status Berat Badan (BMI WHO)</h2>
           <p class="section-lead">
@@ -1807,12 +3197,108 @@
         </div>
       </section>
 
-      <section id="panduan" class="info-section">
+      <section id="panduan" class="info-section white-bg">
         <div class="container">
           <h2 class="section-heading">Panduan Singkat Membaca Hasil</h2>
           <p class="section-lead">
             BMI dan rumus Broca adalah alat skrining awal yang efektif untuk orang dewasa usia 18 tahun ke atas, namun tidak membedakan massa otot dan massa lemak secara langsung. Atlet dengan massa otot tinggi dapat memiliki BMI di atas normal meskipun kadar lemak tubuhnya rendah.
           </p>
+        </div>
+      </section>
+
+      <!-- Scientific Sources & References -->
+      <section id="referensi" class="info-section">
+        <div class="container">
+          <h2 class="section-heading">Sumber &amp; Referensi Ilmiah</h2>
+          <p class="section-lead">
+            Klasifikasi status berat badan, estimasi energi, kebutuhan protein latihan beban, hidrasi, serta panduan olahraga pada aplikasi ini mengacu pada pedoman organisasi kesehatan dan kedokteran olahraga berikut.
+          </p>
+
+          <div class="ref-grid">
+            <article class="ref-card">
+              <div>
+                <p class="ref-org">WHO · World Health Organization</p>
+                <h3 class="ref-title">Klasifikasi BMI Dewasa &amp; Pedoman Aktivitas Fisik</h3>
+                <p class="ref-summary">
+                  Menetapkan ambang batas BMI dewasa (&lt;18.5 Kurus, 18.5–24.9 Normal, 25.0–29.9 Overweight, &ge;30.0 Obesitas) serta rekomendasi aktivitas aerobik minimal 150 menit/minggu dan latihan penguatan otot 2 hari/minggu.
+                </p>
+              </div>
+              <div class="ref-links">
+                <a
+                  href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  WHO: Obesity and Overweight (Klasifikasi BMI) &rarr;
+                </a>
+                <a
+                  href="https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  WHO: Physical Activity Guidelines &rarr;
+                </a>
+              </div>
+            </article>
+
+            <article class="ref-card">
+              <div>
+                <p class="ref-org">Harvard T.H. Chan School of Public Health</p>
+                <h3 class="ref-title">Panduan Porsi Gizi Seimbang, Protein &amp; Hidrasi</h3>
+                <p class="ref-summary">
+                  Healthy Eating Plate menekankan setengah piring sayur &amp; buah, seperempat karbohidrat utuh, seperempat protein berkualitas, lemak sehat secukupnya, serta kecukupan air putih tanpa gula tambahan.
+                </p>
+              </div>
+              <div class="ref-links">
+                <a
+                  href="https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  Harvard Nutrition Source: Healthy Eating Plate &rarr;
+                </a>
+                <a
+                  href="https://nutritionsource.hsph.harvard.edu/what-should-you-eat/protein/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  Harvard Nutrition Source: Protein &amp; Sumber Sehat &rarr;
+                </a>
+              </div>
+            </article>
+
+            <article class="ref-card">
+              <div>
+                <p class="ref-org">ACSM · American College of Sports Medicine</p>
+                <h3 class="ref-title">Prinsip Latihan Beban, Pemanasan &amp; Pemulihan</h3>
+                <p class="ref-summary">
+                  Merekomendasikan pemanasan bertahap sebelum latihan, jeda antarset yang memadai, progresi beban bertahap, asupan protein tinggi untuk pemeliharaan otot, serta jeda istirahat minimal 48 jam per kelompok otot.
+                </p>
+              </div>
+              <div class="ref-links">
+                <a
+                  href="https://www.acsm.org/education-resources/trending-topics-resources/physical-activity-guidelines"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  ACSM: Physical Activity &amp; Resistance Guidelines &rarr;
+                </a>
+                <a
+                  href="https://www.health.harvard.edu/staying-healthy/strength-training-builds-more-than-muscles"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ref-link"
+                >
+                  Harvard Health: Manfaat Latihan Kekuatan Otot &rarr;
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
     </main>
@@ -1826,13 +3312,32 @@
 
     <script>
       (function () {
+        var STORAGE_KEYS = {
+          theme: 'timbangideal_theme_v1',
+          history: 'timbangideal_weight_history_v1',
+          habits: 'timbangideal_habits_v1',
+          water: 'timbangideal_water_v1',
+          strengthGoal: 'timbangideal_strength_goal_v1',
+        };
+
         var state = {
           gender: 'male',
           height: 170,
           weight: 65,
+          targetWeight: 63.0,
+          targetManual: false,
           age: 25,
           activity: 1.375,
+          strengthGoal: 'maintenance',
+          brocaIdeal: 63.0,
+          lastSummary: '',
+          pendingClearAll: false,
         };
+
+        var themeToggleBtn = document.getElementById('theme-toggle');
+        var themeToggleLabel = document.getElementById('theme-toggle-label');
+        var themeIconMoon = document.getElementById('theme-icon-moon');
+        var themeIconSun = document.getElementById('theme-icon-sun');
 
         var maleBtn = document.getElementById('gender-male');
         var femaleBtn = document.getElementById('gender-female');
@@ -1845,6 +3350,9 @@
         var ageInput = document.getElementById('age-input');
         var ageError = document.getElementById('age-error');
         var activitySelect = document.getElementById('activity-select');
+        var targetWeightInput = document.getElementById('target-weight-input');
+        var targetWeightError = document.getElementById('target-weight-error');
+        var useBrocaBtn = document.getElementById('use-broca-btn');
         var form = document.getElementById('bmi-form');
         var resetBtn = document.getElementById('reset-btn');
 
@@ -1867,6 +3375,29 @@
         var targetCalSub = document.getElementById('target-cal-sub');
         var calorieNote = document.getElementById('calorie-note');
 
+        var macroBasisLabel = document.getElementById('macro-basis-label');
+        var macroProteinVal = document.getElementById('macro-protein-val');
+        var macroProteinSub = document.getElementById('macro-protein-sub');
+        var macroCarbsVal = document.getElementById('macro-carbs-val');
+        var macroCarbsSub = document.getElementById('macro-carbs-sub');
+        var macroFatVal = document.getElementById('macro-fat-val');
+        var macroFatSub = document.getElementById('macro-fat-sub');
+
+        var strengthGoalBtns = document.querySelectorAll('.strength-goal-btn');
+        var strengthRateBadge = document.getElementById('strength-rate-badge');
+        var strengthProteinTotal = document.getElementById('strength-protein-total');
+        var strengthProteinSub = document.getElementById('strength-protein-sub');
+        var strengthMeal3 = document.getElementById('strength-meal-3');
+        var strengthMeal4 = document.getElementById('strength-meal-4');
+        var strengthProteinNote = document.getElementById('strength-protein-note');
+
+        var timelineTargetBadge = document.getElementById('timeline-target-badge');
+        var timelineDiffVal = document.getElementById('timeline-diff-val');
+        var timelineDiffSub = document.getElementById('timeline-diff-sub');
+        var timelineWeeksVal = document.getElementById('timeline-weeks-val');
+        var timelineEtaSub = document.getElementById('timeline-eta-sub');
+        var timelineNote = document.getElementById('timeline-note');
+
         var scaleCategoryLabel = document.getElementById('scale-category-label');
         var scaleMarker = document.getElementById('scale-marker');
         var scaleMarkerVal = document.getElementById('scale-marker-val');
@@ -1875,6 +3406,10 @@
         var adviceLead = document.getElementById('advice-lead');
         var adviceList = document.getElementById('advice-list');
         var tableBody = document.getElementById('bmi-table-body');
+
+        var copySummaryBtn = document.getElementById('copy-summary-btn');
+        var copyBtnText = document.getElementById('copy-btn-text');
+        var copyStatus = document.getElementById('copy-status');
 
         var foodKicker = document.getElementById('food-kicker');
         var foodTitle = document.getElementById('food-title');
@@ -1893,6 +3428,41 @@
         var sleepVal = document.getElementById('sleep-val');
         var sleepNote = document.getElementById('sleep-note');
 
+        // History, Water Tracker & Habits DOM
+        var historyForm = document.getElementById('history-form');
+        var logWeightInput = document.getElementById('log-weight-input');
+        var logDateInput = document.getElementById('log-date-input');
+        var historyError = document.getElementById('history-error');
+        var clearHistoryBtn = document.getElementById('clear-history-btn');
+        var cancelClearBtn = document.getElementById('cancel-clear-btn');
+        var exportJsonBtn = document.getElementById('export-json-btn');
+        var exportCsvBtn = document.getElementById('export-csv-btn');
+        var importHistoryLabel = document.getElementById('import-history-label');
+        var importHistoryInput = document.getElementById('import-history-input');
+        var historyIoStatus = document.getElementById('history-io-status');
+        var chartWrap = document.getElementById('chart-wrap');
+        var chartReadout = document.getElementById('chart-readout');
+        var historyTableWrap = document.getElementById('history-table-wrap');
+        var historyTableBody = document.getElementById('history-table-body');
+        var historyEmptyNote = document.getElementById('history-empty-note');
+
+        var waterPctLabel = document.getElementById('water-pct-label');
+        var waterConsumedVal = document.getElementById('water-consumed-val');
+        var waterTargetLabel = document.getElementById('water-target-label');
+        var waterProgressBar = document.getElementById('water-progress-bar');
+        var waterProgressFill = document.getElementById('water-progress-fill');
+        var waterAdd250Btn = document.getElementById('water-add-250');
+        var waterAdd500Btn = document.getElementById('water-add-500');
+        var waterResetBtn = document.getElementById('water-reset-btn');
+        var waterTrackerNote = document.getElementById('water-tracker-note');
+
+        var habitCheckboxes = document.querySelectorAll('.habit-checkbox');
+        var habitProgress = document.getElementById('habit-progress');
+        var habitWaterSub = document.getElementById('habit-water-sub');
+        var habitSleepSub = document.getElementById('habit-sleep-sub');
+        var habitWorkoutSub = document.getElementById('habit-workout-sub');
+        var resetHabitsBtn = document.getElementById('reset-habits-btn');
+
         function clamp(val, min, max) {
           return Math.min(Math.max(val, min), max);
         }
@@ -1901,10 +3471,53 @@
           return Math.round(num).toLocaleString('id-ID');
         }
 
+        function getTodayISO() {
+          var now = new Date();
+          var y = now.getFullYear();
+          var m = String(now.getMonth() + 1).padStart(2, '0');
+          var d = String(now.getDate()).padStart(2, '0');
+          return y + '-' + m + '-' + d;
+        }
+
+        function formatDateShort(isoStr) {
+          if (!isoStr || isoStr.indexOf('-') === -1) return isoStr;
+          var parts = isoStr.split('-');
+          var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          var mIdx = parseInt(parts[1], 10) - 1;
+          return parseInt(parts[2], 10) + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
+        }
+
+        /* ---------------- THEME TOGGLE ---------------- */
+        function applyTheme(theme) {
+          var isDark = theme === 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', isDark);
+          themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          themeToggleBtn.setAttribute('aria-label', isDark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap');
+          themeToggleLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+          themeIconMoon.hidden = isDark;
+          themeIconSun.hidden = !isDark;
+          try {
+            localStorage.setItem(STORAGE_KEYS.theme, theme);
+          } catch (e) {}
+        }
+
+        function initTheme() {
+          var current = document.documentElement.getAttribute('data-theme') || 'light';
+          applyTheme(current);
+        }
+
+        themeToggleBtn.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme') || 'light';
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        /* ---------------- GENDER & VALIDATION ---------------- */
         function setGender(gender) {
           state.gender = gender;
           maleBtn.setAttribute('aria-checked', gender === 'male' ? 'true' : 'false');
           femaleBtn.setAttribute('aria-checked', gender === 'female' ? 'true' : 'false');
+          syncBrocaTargetIfAuto();
           calculateAndRender();
         }
 
@@ -1912,6 +3525,7 @@
           var h = parseFloat(heightInput.value);
           var w = parseFloat(weightInput.value);
           var a = parseInt(ageInput.value, 10);
+          var tw = parseFloat(targetWeightInput.value);
           var valid = true;
 
           if (isNaN(h) || h < 110 || h > 240) {
@@ -1944,12 +3558,29 @@
             state.age = a;
           }
 
+          if (isNaN(tw) || tw < 25 || tw > 250) {
+            targetWeightError.textContent = 'Masukkan berat badan target antara 25 – 250 kg.';
+            targetWeightInput.classList.add('is-invalid');
+            valid = false;
+          } else {
+            targetWeightError.textContent = '';
+            targetWeightInput.classList.remove('is-invalid');
+            state.targetWeight = tw;
+          }
+
           var act = parseFloat(activitySelect.value);
           if (!isNaN(act)) {
             state.activity = act;
           }
 
           return valid;
+        }
+
+        function getStatusShortLabel(bmi) {
+          if (bmi < 18.5) return { band: 'kurus', label: 'Kurus' };
+          if (bmi < 25) return { band: 'ideal', label: 'Ideal' };
+          if (bmi < 30) return { band: 'berlebih', label: 'Berlebih' };
+          return { band: 'obesitas', label: 'Obesitas' };
         }
 
         function getCategoryDetails(bmi, weight, minHealthy, maxHealthy) {
@@ -1990,6 +3621,7 @@
               workoutTitle: 'Fokus Latihan Beban & Penguatan Otot',
               workoutLead:
                 'Prioritaskan latihan kekuatan agar surplus kalori diubah menjadi massa otot, bukan sekadar penumpukan lemak.',
+              habitWorkoutShort: 'Latihan beban / kekuatan otot 40–55 menit (3–4x/minggu)',
               workouts: [
                 'Latihan beban (strength training) 3–4 kali/minggu selama 40–55 menit dengan gerakan majemuk seperti squat, push-up, lunges, dan row.',
                 'Terapkan beban progresif secara bertahap (tambah repetisi atau beban ringan setiap 1–2 minggu).',
@@ -2034,6 +3666,7 @@
               workoutTitle: 'Kombinasi Kardio & Latihan Kekuatan Seimbang',
               workoutLead:
                 'Gabungkan latihan kebugaran kardiorespirasi dengan latihan kekuatan untuk menjaga stamina dan komposisi tubuh.',
+              habitWorkoutShort: 'Kombinasi kardio & latihan kekuatan seimbang',
               workouts: [
                 'Latihan aerobik/kardio intensitas sedang 150 menit/minggu (lari santai, jalan cepat, bersepeda, atau berenang).',
                 'Latihan kekuatan seluruh tubuh 2–3 kali/minggu (kombinasi bodyweight atau beban ringan-sedang).',
@@ -2094,6 +3727,7 @@
             workoutTitle: 'Kardio Low-Impact + Latihan Kekuatan Dasar',
             workoutLead:
               'Olahraga berdampak rendah melindungi lutut dan pergelangan kaki dari beban berlebih sambil membakar kalori dan menjaga massa otot.',
+            habitWorkoutShort: 'Kardio low-impact 30–45 menit + latihan kekuatan dasar',
             workouts: [
               'Kardio low-impact 30–45 menit, 4–5 kali/minggu: jalan cepat di permukaan rata, bersepeda santai/statis, atau berenang/senam air.',
               'Latihan kekuatan dasar (bodyweight) 2–3 kali/minggu: wall push-up, chair squat, glute bridge, dan plank lutut untuk menjaga metabolisme otot.',
@@ -2125,8 +3759,7 @@
           }
         }
 
-        function renderCalories(band, weight, height, age, gender, activity) {
-          // Rumus Mifflin-St Jeor
+        function renderCaloriesAndMacros(band, weight, height, age, gender, activity) {
           var genderOffset = gender === 'male' ? 5 : -161;
           var bmr = 10 * weight + 6.25 * height - 5 * age + genderOffset;
           var tdee = bmr * activity;
@@ -2135,21 +3768,26 @@
           bmrValueEl.textContent = formatInt(bmr) + ' kkal';
           tdeeValueEl.textContent = formatInt(tdee) + ' kkal';
 
+          var targetCalMid = tdee;
+          var targetCalDisplay = formatInt(tdee) + ' kkal';
+
           if (band === 'kurus') {
             var minSurplus = tdee + 300;
             var maxSurplus = tdee + 500;
+            targetCalMid = (minSurplus + maxSurplus) / 2;
+            targetCalDisplay = formatInt(minSurplus) + ' – ' + formatInt(maxSurplus) + ' kkal';
             targetCalLabel.textContent = 'Target Kalori Surplus';
-            targetCalValue.textContent = formatInt(minSurplus) + ' – ' + formatInt(maxSurplus) + ' kkal';
+            targetCalValue.textContent = targetCalDisplay;
             targetCalSub.textContent = '+300 s.d. +500 kkal/hari dari TDEE';
             calorieNote.textContent =
               'Untuk menaikkan berat badan sekitar 0.25–0.5 kg per minggu secara sehat, targetkan asupan ' +
-              formatInt(minSurplus) +
-              ' – ' +
-              formatInt(maxSurplus) +
-              ' kkal per hari.';
+              targetCalDisplay +
+              ' per hari.';
           } else if (band === 'ideal') {
+            targetCalMid = tdee;
+            targetCalDisplay = formatInt(tdee) + ' kkal';
             targetCalLabel.textContent = 'Kalori Maintenance';
-            targetCalValue.textContent = formatInt(tdee) + ' kkal';
+            targetCalValue.textContent = targetCalDisplay;
             targetCalSub.textContent = 'Sesuai TDEE untuk menjaga berat stabil';
             calorieNote.textContent =
               'Berat badan Anda sudah ideal. Konsumsi sekitar ' +
@@ -2161,27 +3799,182 @@
             var rawMaxDeficit = tdee - 400;
             var minDeficit = Math.max(safeFloor, rawMinDeficit);
             var maxDeficit = Math.max(safeFloor, rawMaxDeficit);
+            targetCalMid = (minDeficit + maxDeficit) / 2;
 
             targetCalLabel.textContent = 'Batas Maksimal Defisit Aman';
             if (minDeficit === maxDeficit) {
-              targetCalValue.textContent = formatInt(maxDeficit) + ' kkal';
+              targetCalDisplay = formatInt(maxDeficit) + ' kkal';
+              targetCalValue.textContent = targetCalDisplay;
               targetCalSub.textContent = 'Batas minimal aman (' + formatInt(safeFloor) + ' kkal/hari)';
               calorieNote.textContent =
                 'Pengurangan 400–500 kkal dari TDEE Anda menyentuh batas bawah aman. Jaga asupan tidak di bawah ' +
                 formatInt(safeFloor) +
                 ' kkal/hari dan tingkatkan aktivitas fisik bertahap.';
             } else {
-              targetCalValue.textContent = formatInt(minDeficit) + ' – ' + formatInt(maxDeficit) + ' kkal';
+              targetCalDisplay = formatInt(minDeficit) + ' – ' + formatInt(maxDeficit) + ' kkal';
+              targetCalValue.textContent = targetCalDisplay;
               targetCalSub.textContent = 'Defisit -400 s.d. -500 kkal dari TDEE';
               calorieNote.textContent =
                 'Untuk menurunkan lemak secara aman tanpa lemas, batasi asupan harian maksimal ' +
                 formatInt(maxDeficit) +
                 ' kkal (rentang defisit aman ' +
-                formatInt(minDeficit) +
-                ' – ' +
-                formatInt(maxDeficit) +
-                ' kkal/hari).';
+                targetCalDisplay +
+                '/hari).';
             }
+          }
+
+          // Macronutrients calculation (Protein 4 kkal/g, Carbs 4 kkal/g, Fat 9 kkal/g)
+          var split =
+            band === 'kurus'
+              ? { p: 0.25, c: 0.5, f: 0.25 }
+              : band === 'ideal'
+                ? { p: 0.25, c: 0.45, f: 0.3 }
+                : { p: 0.3, c: 0.4, f: 0.3 };
+
+          var pKcal = targetCalMid * split.p;
+          var cKcal = targetCalMid * split.c;
+          var fKcal = targetCalMid * split.f;
+
+          var proteinG = Math.round(pKcal / 4);
+          var carbsG = Math.round(cKcal / 4);
+          var fatG = Math.round(fKcal / 9);
+
+          macroBasisLabel.textContent =
+            'Basis: ' +
+            formatInt(targetCalMid) +
+            ' kkal/hari (' +
+            Math.round(split.p * 100) +
+            '% P · ' +
+            Math.round(split.c * 100) +
+            '% K · ' +
+            Math.round(split.f * 100) +
+            '% L)';
+
+          macroProteinVal.textContent = proteinG + ' g';
+          macroProteinSub.textContent = Math.round(split.p * 100) + '% (' + formatInt(pKcal) + ' kkal)';
+
+          macroCarbsVal.textContent = carbsG + ' g';
+          macroCarbsSub.textContent = Math.round(split.c * 100) + '% (' + formatInt(cKcal) + ' kkal)';
+
+          macroFatVal.textContent = fatG + ' g';
+          macroFatSub.textContent = Math.round(split.f * 100) + '% (' + formatInt(fKcal) + ' kkal)';
+
+          return {
+            bmr: bmr,
+            tdee: tdee,
+            targetCalDisplay: targetCalDisplay,
+            proteinG: proteinG,
+            carbsG: carbsG,
+            fatG: fatG,
+          };
+        }
+
+        function getStrengthProteinSpec(goal) {
+          if (goal === 'lean_bulk') {
+            return {
+              label: 'Menaikkan Massa Otot (Lean Bulk)',
+              minRate: 1.6,
+              maxRate: 2.0,
+              note: 'Saat surplus latihan beban, asupan 1.6–2.0 g/kg berat badan sudah cukup optimal untuk mendukung hipertrofi otot.',
+            };
+          }
+          if (goal === 'fat_loss') {
+            return {
+              label: 'Menurunkan Lemak (Fat Loss)',
+              minRate: 1.8,
+              maxRate: 2.2,
+              note: 'Saat defisit kalori, kebutuhan protein lebih tinggi (1.8–2.2 g/kg) membantu melindungi massa otot dan menjaga rasa kenyang.',
+            };
+          }
+          return {
+            label: 'Menjaga Massa Otot (Maintenance)',
+            minRate: 1.4,
+            maxRate: 1.6,
+            note: 'Membagi asupan protein merata setiap 3–5 jam membantu mengoptimalkan pemulihan serta sintesis protein otot.',
+          };
+        }
+
+        function renderStrengthProtein(weight, goal) {
+          var spec = getStrengthProteinSpec(goal);
+          var minTotal = Math.round(weight * spec.minRate);
+          var maxTotal = Math.round(weight * spec.maxRate);
+          var m3Min = Math.round(minTotal / 3);
+          var m3Max = Math.round(maxTotal / 3);
+          var m4Min = Math.round(minTotal / 4);
+          var m4Max = Math.round(maxTotal / 4);
+
+          strengthRateBadge.textContent = spec.minRate.toFixed(1) + ' – ' + spec.maxRate.toFixed(1) + ' g/kg berat badan';
+          strengthProteinTotal.textContent = minTotal + ' – ' + maxTotal + ' g';
+          strengthProteinSub.textContent = 'Untuk berat ' + weight.toFixed(1) + ' kg (' + spec.label + ')';
+          strengthMeal3.textContent = m3Min + ' – ' + m3Max + ' g';
+          strengthMeal4.textContent = m4Min + ' – ' + m4Max + ' g';
+          strengthProteinNote.textContent = spec.note;
+
+          for (var i = 0; i < strengthGoalBtns.length; i++) {
+            var btn = strengthGoalBtns[i];
+            btn.setAttribute('aria-checked', btn.getAttribute('data-strength-goal') === goal ? 'true' : 'false');
+          }
+
+          return {
+            label: spec.label,
+            rangeText: minTotal + ' – ' + maxTotal + ' g/hari (' + spec.minRate.toFixed(1) + '–' + spec.maxRate.toFixed(1) + ' g/kg)',
+          };
+        }
+
+        function renderTargetTimeline(weight, targetWeight) {
+          var diff = targetWeight - weight;
+          var absDiff = Math.abs(diff);
+
+          timelineTargetBadge.textContent = 'Target: ' + targetWeight.toFixed(1) + ' kg';
+
+          if (absDiff < 0.1) {
+            timelineDiffVal.textContent = '0.0 kg';
+            timelineDiffSub.textContent = 'Berat saat ini sudah sesuai target';
+            timelineWeeksVal.textContent = '0 minggu';
+            timelineEtaSub.textContent = 'Fokus menjaga pola makan & aktivitas';
+            timelineNote.textContent =
+              'Anda sudah berada di berat badan target (' +
+              targetWeight.toFixed(1) +
+              ' kg). Pertahankan asupan maintenance dan kebiasaan harian Anda.';
+            return 'Sudah sesuai target (' + targetWeight.toFixed(1) + ' kg)';
+          }
+
+          if (diff < 0) {
+            // Penurunan aman: ~0.4 - 0.5 kg/minggu (defisit 400-500 kkal/hari)
+            var minWeeksLose = Math.max(1, Math.ceil(absDiff / 0.5));
+            var maxWeeksLose = Math.max(minWeeksLose, Math.ceil(absDiff / 0.4));
+            var weeksLabelLose =
+              minWeeksLose === maxWeeksLose ? minWeeksLose + ' minggu' : minWeeksLose + ' – ' + maxWeeksLose + ' minggu';
+
+            timelineDiffVal.textContent = '-' + absDiff.toFixed(1) + ' kg';
+            timelineDiffSub.textContent = 'Perlu diturunkan dari ' + weight.toFixed(1) + ' kg';
+            timelineWeeksVal.textContent = weeksLabelLose;
+            timelineEtaSub.textContent = 'Laju aman ~0.4 – 0.5 kg/minggu';
+            timelineNote.textContent =
+              'Dengan defisit kalori aman (-400 s.d. -500 kkal/hari), penurunan ' +
+              absDiff.toFixed(1) +
+              ' kg diperkirakan membutuhkan ' +
+              weeksLabelLose +
+              '. Hindari penurunan lebih dari 1 kg/minggu agar massa otot tetap terjaga.';
+            return '-' + absDiff.toFixed(1) + ' kg (' + weeksLabelLose + ')';
+          } else {
+            // Kenaikan bertahap sehat: ~0.25 - 0.5 kg/minggu (surplus +300 s.d. +500 kkal/hari)
+            var minWeeksGain = Math.max(1, Math.ceil(absDiff / 0.5));
+            var maxWeeksGain = Math.max(minWeeksGain, Math.ceil(absDiff / 0.25));
+            var weeksLabelGain =
+              minWeeksGain === maxWeeksGain ? minWeeksGain + ' minggu' : minWeeksGain + ' – ' + maxWeeksGain + ' minggu';
+
+            timelineDiffVal.textContent = '+' + absDiff.toFixed(1) + ' kg';
+            timelineDiffSub.textContent = 'Perlu dinaikkan dari ' + weight.toFixed(1) + ' kg';
+            timelineWeeksVal.textContent = weeksLabelGain;
+            timelineEtaSub.textContent = 'Laju bertahap sehat ~0.25 – 0.5 kg/minggu';
+            timelineNote.textContent =
+              'Dengan surplus kalori sehat (+300 s.d. +500 kkal/hari) dan latihan beban, kenaikan ' +
+              absDiff.toFixed(1) +
+              ' kg diperkirakan membutuhkan ' +
+              weeksLabelGain +
+              '. Utamakan kenaikan bertahap agar mayoritas pertambahan berasal dari massa otot.';
+            return '+' + absDiff.toFixed(1) + ' kg (' + weeksLabelGain + ')';
           }
         }
 
@@ -2230,12 +4023,13 @@
             workoutList.appendChild(wLi);
           }
 
-          // Hydration: ~30-35 ml x weight (kg)
           var waterMinMl = Math.round(weight * 30);
           var waterMaxMl = Math.round(weight * 35);
           var waterMinL = (waterMinMl / 1000).toFixed(1);
           var waterMaxL = (waterMaxMl / 1000).toFixed(1);
-          waterVal.textContent = formatInt(waterMinMl) + ' – ' + formatInt(waterMaxMl) + ' ml';
+          var waterStr = formatInt(waterMinMl) + ' – ' + formatInt(waterMaxMl) + ' ml';
+
+          waterVal.textContent = waterStr;
           waterNote.textContent =
             'Setara ' +
             waterMinL +
@@ -2245,22 +4039,27 @@
             weight.toFixed(1) +
             ' kg). Tambah 350–500 ml saat olahraga.';
 
-          // Sleep recommendation based on age
+          var sleepStr = age <= 17 ? '8 – 10 jam/malam' : age <= 64 ? '7 – 9 jam/malam' : '7 – 8 jam/malam';
+          sleepVal.textContent = sleepStr;
           if (age <= 17) {
-            sleepVal.textContent = '8 – 10 jam/malam';
             sleepNote.textContent =
               'Pada usia remaja (' +
               age +
               ' thn), tidur 8–10 jam mendukung pertumbuhan, pemulihan otot, dan metabolisme energi.';
           } else if (age <= 64) {
-            sleepVal.textContent = '7 – 9 jam/malam';
             sleepNote.textContent =
               'Tidur berkualitas 7–9 jam membantu menjaga hormon pengatur nafsu makan (leptin & ghrelin) dan pemulihan tubuh.';
           } else {
-            sleepVal.textContent = '7 – 8 jam/malam';
             sleepNote.textContent =
               'Tidur teratur 7–8 jam membantu menjaga kebugaran jantung, imunitas, dan kestabilan berat badan di usia lanjut.';
           }
+
+          // Update dynamic subtitles on Daily Habits Checklist
+          habitWaterSub.textContent = 'Target harian: ' + waterStr + ' (' + waterMinL + ' – ' + waterMaxL + ' L)';
+          habitSleepSub.textContent = 'Saran usia Anda: ' + sleepStr;
+          habitWorkoutSub.textContent = details.habitWorkoutShort;
+
+          return { waterStr: waterStr, sleepStr: sleepStr };
         }
 
         function calculateAndRender() {
@@ -2275,13 +4074,15 @@
           var baseBroca = state.height - 100;
           var brocaFactor = state.gender === 'male' ? 0.9 : 0.85;
           var brocaIdeal = Math.max(0, baseBroca * brocaFactor);
+          state.brocaIdeal = brocaIdeal;
+
+          useBrocaBtn.textContent = 'Pakai Target Broca (' + brocaIdeal.toFixed(1) + ' kg)';
 
           var minHealthyWeight = 18.5 * heightM * heightM;
           var maxHealthyWeight = 24.9 * heightM * heightM;
 
           var details = getCategoryDetails(bmi, state.weight, minHealthyWeight, maxHealthyWeight);
           var genderText = state.gender === 'male' ? 'Laki-laki' : 'Perempuan';
-
           var heightDisplay = Number.isInteger(state.height)
             ? state.height.toFixed(0)
             : state.height.toFixed(1);
@@ -2315,8 +4116,21 @@
               'Selisih ' + diffBroca.toFixed(1) + ' kg di bawah target Broca (' + genderText.toLowerCase() + ')';
           }
 
-          // Calories (BMR & TDEE)
-          renderCalories(details.band, state.weight, state.height, state.age, state.gender, state.activity);
+          // Calories & Macros
+          var calStats = renderCaloriesAndMacros(
+            details.band,
+            state.weight,
+            state.height,
+            state.age,
+            state.gender,
+            state.activity
+          );
+
+          // Strength / Gym Protein Calculator
+          var strengthStats = renderStrengthProtein(state.weight, state.strengthGoal);
+
+          // Target Time & Change Estimate
+          var timelineSummary = renderTargetTimeline(state.weight, state.targetWeight);
 
           // Gauge marker
           scaleCategoryLabel.textContent = details.scaleLabel;
@@ -2333,14 +4147,724 @@
             adviceList.appendChild(li);
           }
 
-          // Dynamic guides (nutrition, workout, water, sleep)
-          renderDynamicGuides(details, state.weight, state.age);
+          // Dynamic guides
+          var guideStats = renderDynamicGuides(details, state.weight, state.age);
 
           // Highlight active row in BMI table
           updateActiveTableRow(details.band);
+
+          // Update Water Intake Tracker target
+          renderWaterTracker();
+
+          // Prepare Copyable Summary
+          state.lastSummary = [
+            'Ringkasan TimbangIdeal',
+            '----------------------',
+            'Profil: ' + genderText + ', ' + state.age + ' tahun, ' + heightDisplay + ' cm, ' + state.weight.toFixed(1) + ' kg',
+            'Kategori BMI: ' + details.title + ' (' + bmi.toFixed(1) + ' kg/m²)',
+            'Rentang Sehat BMI: ' + minHealthyWeight.toFixed(1) + ' – ' + maxHealthyWeight.toFixed(1) + ' kg',
+            'Berat Ideal Broca: ' + brocaIdeal.toFixed(1) + ' kg',
+            'Target Berat Badan: ' + state.targetWeight.toFixed(1) + ' kg (' + timelineSummary + ')',
+            'BMR / TDEE: ' + formatInt(calStats.bmr) + ' kkal / ' + formatInt(calStats.tdee) + ' kkal',
+            'Target Kalori Harian: ' + calStats.targetCalDisplay,
+            'Makronutrisi Harian: Protein ' + calStats.proteinG + ' g · Karbohidrat ' + calStats.carbsG + ' g · Lemak ' + calStats.fatG + ' g',
+            'Protein Latihan Beban (' + strengthStats.label + '): ' + strengthStats.rangeText,
+            'Kebutuhan Air Putih: ' + guideStats.waterStr + '/hari',
+            'Saran Jam Tidur: ' + guideStats.sleepStr,
+            'Rekomendasi Utama: ' + details.adviceLead + ' (' + details.habitWorkoutShort + ')',
+          ].join('\n');
+
+          // Re-render progress chart to reflect updated target line if entries exist
+          renderHistoryAndChart();
         }
 
-        // Event bindings
+        /* ---------------- COPY SUMMARY ---------------- */
+        var copyTimeoutId = null;
+        function copyTextFallback(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch (e) {}
+          document.body.removeChild(ta);
+        }
+
+        function handleCopySuccess() {
+          copySummaryBtn.classList.add('is-copied');
+          copyBtnText.textContent = 'Tersalin!';
+          copyStatus.textContent = 'Ringkasan hasil berhasil disalin ke clipboard.';
+          if (copyTimeoutId) clearTimeout(copyTimeoutId);
+          copyTimeoutId = setTimeout(function () {
+            copySummaryBtn.classList.remove('is-copied');
+            copyBtnText.textContent = 'Salin Ringkasan';
+            copyStatus.textContent = 'Simpan atau bagikan ringkasan hasil perhitungan Anda.';
+          }, 2500);
+        }
+
+        copySummaryBtn.addEventListener('click', function () {
+          if (!state.lastSummary) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(state.lastSummary).then(
+              handleCopySuccess,
+              function () {
+                copyTextFallback(state.lastSummary);
+                handleCopySuccess();
+              }
+            );
+          } else {
+            copyTextFallback(state.lastSummary);
+            handleCopySuccess();
+          }
+        });
+
+        /* ---------------- WEIGHT HISTORY & CHART ---------------- */
+        function loadHistory() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEYS.history);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function saveHistory(items) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(items));
+          } catch (e) {}
+        }
+
+        function renderChart(sortedAsc) {
+          if (sortedAsc.length === 0) {
+            chartWrap.innerHTML =
+              '<div class="chart-empty">Belum ada data grafik. Catat berat badan pertama Anda di atas untuk mulai memantau progres.</div>';
+            chartReadout.textContent = 'Tambahkan catatan untuk melihat tren';
+            return;
+          }
+
+          var svgW = 640;
+          var svgH = 220;
+          var padL = 46;
+          var padR = 20;
+          var padT = 18;
+          var padB = 34;
+          var plotW = svgW - padL - padR;
+          var plotH = svgH - padT - padB;
+
+          var weights = [];
+          for (var i = 0; i < sortedAsc.length; i++) {
+            weights.push(sortedAsc[i].weight);
+          }
+          if (!isNaN(state.targetWeight)) {
+            weights.push(state.targetWeight);
+          }
+
+          var minW = Math.min.apply(null, weights);
+          var maxW = Math.max.apply(null, weights);
+          var spread = maxW - minW;
+          var padY = spread < 2 ? 2.5 : spread * 0.18;
+          var yMin = Math.max(0, Math.floor((minW - padY) * 2) / 2);
+          var yMax = Math.ceil((maxW + padY) * 2) / 2;
+          if (yMax <= yMin) yMax = yMin + 4;
+
+          function xPos(idx) {
+            if (sortedAsc.length === 1) return padL + plotW / 2;
+            return padL + (idx / (sortedAsc.length - 1)) * plotW;
+          }
+
+          function yPos(val) {
+            return padT + ((yMax - val) / (yMax - yMin)) * plotH;
+          }
+
+          var parts = [];
+          parts.push(
+            '<svg class="chart-svg" viewBox="0 0 ' +
+              svgW +
+              ' ' +
+              svgH +
+              '" role="img" aria-label="Grafik tren berat badan">'
+          );
+
+          // Grid lines (4 horizontal steps)
+          for (var g = 0; g <= 3; g++) {
+            var frac = g / 3;
+            var gridVal = yMax - frac * (yMax - yMin);
+            var gy = padT + frac * plotH;
+            parts.push(
+              '<line x1="' +
+                padL +
+                '" y1="' +
+                gy.toFixed(1) +
+                '" x2="' +
+                (svgW - padR) +
+                '" y2="' +
+                gy.toFixed(1) +
+                '" stroke="var(--border-hairline)" stroke-width="1" />'
+            );
+            parts.push(
+              '<text x="' +
+                (padL - 8) +
+                '" y="' +
+                (gy + 4).toFixed(1) +
+                '" text-anchor="end" font-size="11" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace">' +
+                gridVal.toFixed(1) +
+                '</text>'
+            );
+          }
+
+          // Target weight dashed reference line
+          if (!isNaN(state.targetWeight) && state.targetWeight >= yMin && state.targetWeight <= yMax) {
+            var ty = yPos(state.targetWeight);
+            parts.push(
+              '<line x1="' +
+                padL +
+                '" y1="' +
+                ty.toFixed(1) +
+                '" x2="' +
+                (svgW - padR) +
+                '" y2="' +
+                ty.toFixed(1) +
+                '" stroke="var(--green-ink)" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.7" />'
+            );
+            parts.push(
+              '<text x="' +
+                (svgW - padR) +
+                '" y="' +
+                (ty - 5).toFixed(1) +
+                '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--green-ink)">Target ' +
+                state.targetWeight.toFixed(1) +
+                ' kg</text>'
+            );
+          }
+
+          // Polyline & Area when >= 2 points
+          var pts = [];
+          for (var p = 0; p < sortedAsc.length; p++) {
+            pts.push(xPos(p).toFixed(1) + ',' + yPos(sortedAsc[p].weight).toFixed(1));
+          }
+
+          if (sortedAsc.length >= 2) {
+            var firstX = xPos(0).toFixed(1);
+            var lastX = xPos(sortedAsc.length - 1).toFixed(1);
+            var baseY = (padT + plotH).toFixed(1);
+            var areaPoints = firstX + ',' + baseY + ' ' + pts.join(' ') + ' ' + lastX + ',' + baseY;
+            parts.push('<polygon points="' + areaPoints + '" fill="var(--green-chart-fill)" />');
+            parts.push(
+              '<polyline points="' +
+                pts.join(' ') +
+                '" fill="none" stroke="var(--green-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />'
+            );
+          }
+
+          // X-axis date labels (first, middle if >=3, last)
+          var labelIndices = [];
+          if (sortedAsc.length === 1) {
+            labelIndices.push(0);
+          } else if (sortedAsc.length === 2) {
+            labelIndices.push(0, 1);
+          } else {
+            labelIndices.push(0, Math.floor((sortedAsc.length - 1) / 2), sortedAsc.length - 1);
+          }
+          for (var li = 0; li < labelIndices.length; li++) {
+            var idx = labelIndices[li];
+            var lx = xPos(idx);
+            var anchor = li === 0 && sortedAsc.length > 1 ? 'start' : li === labelIndices.length - 1 && sortedAsc.length > 1 ? 'end' : 'middle';
+            parts.push(
+              '<text x="' +
+                lx.toFixed(1) +
+                '" y="' +
+                (svgH - 8) +
+                '" text-anchor="' +
+                anchor +
+                '" font-size="11" fill="var(--ink-muted)">' +
+                formatDateShort(sortedAsc[idx].date) +
+                '</text>'
+            );
+          }
+
+          // Interactive data points
+          for (var d = 0; d < sortedAsc.length; d++) {
+            var entry = sortedAsc[d];
+            var cx = xPos(d).toFixed(1);
+            var cy = yPos(entry.weight).toFixed(1);
+            parts.push(
+              '<circle cx="' +
+                cx +
+                '" cy="' +
+                cy +
+                '" r="5" fill="var(--bg-canvas)" stroke="var(--green-ink)" stroke-width="2.5" data-idx="' +
+                d +
+                '" tabindex="0" style="cursor:pointer;">' +
+                '<title>' +
+                formatDateShort(entry.date) +
+                ': ' +
+                entry.weight.toFixed(1) +
+                ' kg (BMI ' +
+                entry.bmi.toFixed(1) +
+                ' · ' +
+                entry.statusLabel +
+                ')</title></circle>'
+            );
+          }
+
+          parts.push('</svg>');
+          chartWrap.innerHTML = parts.join('');
+
+          var latest = sortedAsc[sortedAsc.length - 1];
+          chartReadout.textContent =
+            'Terakhir: ' +
+            formatDateShort(latest.date) +
+            ' · ' +
+            latest.weight.toFixed(1) +
+            ' kg (BMI ' +
+            latest.bmi.toFixed(1) +
+            ')';
+
+          var circles = chartWrap.querySelectorAll('circle[data-idx]');
+          for (var c = 0; c < circles.length; c++) {
+            (function (circleEl) {
+              function showPoint() {
+                var idx = parseInt(circleEl.getAttribute('data-idx'), 10);
+                var pt = sortedAsc[idx];
+                if (pt) {
+                  chartReadout.textContent =
+                    formatDateShort(pt.date) +
+                    ' · ' +
+                    pt.weight.toFixed(1) +
+                    ' kg (BMI ' +
+                    pt.bmi.toFixed(1) +
+                    ' · ' +
+                    pt.statusLabel +
+                    ')';
+                }
+              }
+              circleEl.addEventListener('mouseenter', showPoint);
+              circleEl.addEventListener('focus', showPoint);
+              circleEl.addEventListener('click', showPoint);
+            })(circles[c]);
+          }
+        }
+
+        function renderHistoryAndChart() {
+          var items = loadHistory();
+
+          // Sort ascending by date for chart
+          var sortedAsc = items.slice().sort(function (a, b) {
+            return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id;
+          });
+
+          renderChart(sortedAsc);
+
+          // Reset 2-step delete-all button when empty
+          if (items.length === 0) {
+            state.pendingClearAll = false;
+            clearHistoryBtn.textContent = 'Hapus Semua Riwayat';
+            clearHistoryBtn.disabled = true;
+            exportJsonBtn.disabled = true;
+            exportCsvBtn.disabled = true;
+            cancelClearBtn.hidden = true;
+            historyTableWrap.hidden = true;
+            historyEmptyNote.hidden = false;
+            historyTableBody.innerHTML = '';
+            return;
+          }
+
+          clearHistoryBtn.disabled = false;
+          exportJsonBtn.disabled = false;
+          exportCsvBtn.disabled = false;
+          historyTableWrap.hidden = false;
+          historyEmptyNote.hidden = true;
+
+          // Sort descending by date for table (newest first)
+          var sortedDesc = sortedAsc.slice().reverse();
+          historyTableBody.innerHTML = '';
+          for (var i = 0; i < sortedDesc.length; i++) {
+            var entry = sortedDesc[i];
+            var tr = document.createElement('tr');
+
+            var tdDate = document.createElement('td');
+            tdDate.textContent = formatDateShort(entry.date);
+
+            var tdWeight = document.createElement('td');
+            tdWeight.className = 'mono-num';
+            tdWeight.textContent = entry.weight.toFixed(1) + ' kg';
+
+            var tdBmi = document.createElement('td');
+            tdBmi.className = 'mono-num';
+            tdBmi.textContent = entry.bmi.toFixed(1);
+
+            var tdStatus = document.createElement('td');
+            var statusSpan = document.createElement('span');
+            statusSpan.className = 'status-text-' + entry.band;
+            statusSpan.textContent = entry.statusLabel;
+            tdStatus.appendChild(statusSpan);
+
+            var tdAction = document.createElement('td');
+            tdAction.style.textAlign = 'right';
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-row-del';
+            delBtn.textContent = 'Hapus';
+            delBtn.setAttribute('aria-label', 'Hapus catatan tanggal ' + formatDateShort(entry.date));
+            (function (entryId) {
+              delBtn.addEventListener('click', function () {
+                var current = loadHistory().filter(function (x) {
+                  return x.id !== entryId;
+                });
+                saveHistory(current);
+                renderHistoryAndChart();
+              });
+            })(entry.id);
+            tdAction.appendChild(delBtn);
+
+            tr.appendChild(tdDate);
+            tr.appendChild(tdWeight);
+            tr.appendChild(tdBmi);
+            tr.appendChild(tdStatus);
+            tr.appendChild(tdAction);
+            historyTableBody.appendChild(tr);
+          }
+        }
+
+        historyForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var w = parseFloat(logWeightInput.value);
+          var dateVal = logDateInput.value;
+
+          if (isNaN(w) || w < 25 || w > 250) {
+            historyError.textContent = 'Masukkan berat badan antara 25 – 250 kg.';
+            return;
+          }
+          if (!dateVal) {
+            historyError.textContent = 'Pilih tanggal pencatatan.';
+            return;
+          }
+          historyError.textContent = '';
+
+          var hMeters = state.height / 100;
+          var entryBmi = w / (hMeters * hMeters);
+          var statusInfo = getStatusShortLabel(entryBmi);
+
+          var items = loadHistory();
+          items.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            date: dateVal,
+            weight: Math.round(w * 10) / 10,
+            bmi: Math.round(entryBmi * 10) / 10,
+            statusLabel: statusInfo.label,
+            band: statusInfo.band,
+          });
+          saveHistory(items);
+          renderHistoryAndChart();
+        });
+
+        clearHistoryBtn.addEventListener('click', function () {
+          if (!state.pendingClearAll) {
+            state.pendingClearAll = true;
+            clearHistoryBtn.textContent = 'Konfirmasi Hapus Semua';
+            cancelClearBtn.hidden = false;
+          } else {
+            state.pendingClearAll = false;
+            saveHistory([]);
+            renderHistoryAndChart();
+          }
+        });
+
+        cancelClearBtn.addEventListener('click', function () {
+          state.pendingClearAll = false;
+          clearHistoryBtn.textContent = 'Hapus Semua Riwayat';
+          cancelClearBtn.hidden = true;
+        });
+
+        /* ---------------- EXPORT & IMPORT HISTORY (JSON / CSV) ---------------- */
+        function setHistoryIoMessage(msg, type) {
+          historyIoStatus.textContent = msg;
+          historyIoStatus.classList.remove('is-error', 'is-success');
+          if (type === 'error') {
+            historyIoStatus.classList.add('is-error');
+          } else if (type === 'success') {
+            historyIoStatus.classList.add('is-success');
+          }
+        }
+
+        function triggerFileDownload(filename, content, mimeType) {
+          var blob = new Blob([content], { type: mimeType });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+        }
+
+        exportJsonBtn.addEventListener('click', function () {
+          var items = loadHistory();
+          if (items.length === 0) return;
+          var payload = {
+            app: 'TimbangIdeal',
+            exportedAt: new Date().toISOString(),
+            heightCm: state.height,
+            entries: items,
+          };
+          triggerFileDownload(
+            'timbangideal-riwayat-' + getTodayISO() + '.json',
+            JSON.stringify(payload, null, 2),
+            'application/json;charset=utf-8'
+          );
+          setHistoryIoMessage('Berhasil mengekspor ' + items.length + ' entri ke JSON.', 'success');
+        });
+
+        exportCsvBtn.addEventListener('click', function () {
+          var items = loadHistory();
+          if (items.length === 0) return;
+          var sorted = items.slice().sort(function (a, b) {
+            return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id;
+          });
+          var lines = ['tanggal,berat_kg,bmi,status'];
+          for (var i = 0; i < sorted.length; i++) {
+            var it = sorted[i];
+            lines.push(
+              [it.date, it.weight.toFixed(1), it.bmi.toFixed(1), '"' + String(it.statusLabel).replace(/"/g, '""') + '"'].join(
+                ','
+              )
+            );
+          }
+          triggerFileDownload(
+            'timbangideal-riwayat-' + getTodayISO() + '.csv',
+            '\uFEFF' + lines.join('\n'),
+            'text/csv;charset=utf-8'
+          );
+          setHistoryIoMessage('Berhasil mengekspor ' + items.length + ' entri ke CSV.', 'success');
+        });
+
+        function normalizeImportedRecord(dateStr, weightNum, bmiNum) {
+          if (typeof dateStr !== 'string') return null;
+          var cleanDate = dateStr.trim().replace(/"/g, '');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) return null;
+          var w = parseFloat(weightNum);
+          if (isNaN(w) || w < 25 || w > 250) return null;
+          var hMeters = state.height / 100;
+          var calcBmi = !isNaN(parseFloat(bmiNum)) && parseFloat(bmiNum) >= 8 && parseFloat(bmiNum) <= 80
+            ? parseFloat(bmiNum)
+            : w / (hMeters * hMeters);
+          var statusInfo = getStatusShortLabel(calcBmi);
+          return {
+            id: Date.now() + Math.floor(Math.random() * 100000),
+            date: cleanDate,
+            weight: Math.round(w * 10) / 10,
+            bmi: Math.round(calcBmi * 10) / 10,
+            statusLabel: statusInfo.label,
+            band: statusInfo.band,
+          };
+        }
+
+        function parseImportedContent(text, filename) {
+          var trimmed = text.replace(/^\uFEFF/, '').trim();
+          var records = [];
+          var lowerName = (filename || '').toLowerCase();
+
+          if (lowerName.endsWith('.json') || trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
+            var parsed = JSON.parse(trimmed);
+            var list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.entries) ? parsed.entries : null;
+            if (!list) throw new Error('Format JSON tidak dikenali.');
+            for (var i = 0; i < list.length; i++) {
+              var raw = list[i];
+              if (!raw || typeof raw !== 'object') continue;
+              var rec = normalizeImportedRecord(raw.date || raw.tanggal, raw.weight || raw.berat_kg, raw.bmi);
+              if (rec) records.push(rec);
+            }
+          } else {
+            var rows = trimmed.split(/\r?\n/);
+            for (var r = 0; r < rows.length; r++) {
+              var line = rows[r].trim();
+              if (!line) continue;
+              var cols = line.split(/[,;]/);
+              if (cols.length < 2) continue;
+              var firstCol = cols[0].trim().toLowerCase();
+              if (firstCol === 'tanggal' || firstCol === 'date') continue;
+              var csvRec = normalizeImportedRecord(cols[0], cols[1], cols[2]);
+              if (csvRec) records.push(csvRec);
+            }
+          }
+          return records;
+        }
+
+        importHistoryLabel.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            importHistoryInput.click();
+          }
+        });
+
+        importHistoryInput.addEventListener('change', function () {
+          var file = importHistoryInput.files && importHistoryInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var imported = parseImportedContent(String(reader.result || ''), file.name);
+              if (imported.length === 0) {
+                setHistoryIoMessage('Tidak ada baris data valid di file cadangan.', 'error');
+                importHistoryInput.value = '';
+                return;
+              }
+              var existing = loadHistory();
+              var seen = {};
+              for (var i = 0; i < existing.length; i++) {
+                seen[existing[i].date + '|' + existing[i].weight.toFixed(1)] = true;
+              }
+              var added = 0;
+              for (var j = 0; j < imported.length; j++) {
+                var key = imported[j].date + '|' + imported[j].weight.toFixed(1);
+                if (!seen[key]) {
+                  seen[key] = true;
+                  existing.push(imported[j]);
+                  added++;
+                }
+              }
+              saveHistory(existing);
+              renderHistoryAndChart();
+              setHistoryIoMessage(
+                added > 0
+                  ? 'Berhasil mengimpor ' + added + ' catatan baru.'
+                  : 'Semua catatan di file sudah ada di riwayat.',
+                'success'
+              );
+            } catch (err) {
+              setHistoryIoMessage('Gagal membaca file. Pastikan format JSON atau CSV valid.', 'error');
+            }
+            importHistoryInput.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        /* ---------------- WATER INTAKE TRACKER ---------------- */
+        function loadWaterState() {
+          var today = getTodayISO();
+          try {
+            var raw = localStorage.getItem(STORAGE_KEYS.water);
+            if (!raw) return { date: today, ml: 0 };
+            var parsed = JSON.parse(raw);
+            if (!parsed || parsed.date !== today) {
+              return { date: today, ml: 0 };
+            }
+            return {
+              date: today,
+              ml: Math.max(0, parseInt(parsed.ml, 10) || 0),
+            };
+          } catch (e) {
+            return { date: today, ml: 0 };
+          }
+        }
+
+        function saveWaterState(waterObj) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.water, JSON.stringify(waterObj));
+          } catch (e) {}
+        }
+
+        function renderWaterTracker() {
+          var waterObj = loadWaterState();
+          var targetMl = Math.max(1000, Math.round(state.weight * 32.5));
+          var pct = Math.min(100, Math.round((waterObj.ml / targetMl) * 100));
+
+          waterConsumedVal.textContent = formatInt(waterObj.ml) + ' ml';
+          waterTargetLabel.textContent = 'Target: ' + formatInt(targetMl) + ' ml';
+          waterPctLabel.textContent = pct + '%';
+          waterProgressBar.setAttribute('aria-valuemax', String(targetMl));
+          waterProgressBar.setAttribute('aria-valuenow', String(waterObj.ml));
+          waterProgressFill.style.width = pct + '%';
+
+          if (waterObj.ml >= targetMl) {
+            waterTrackerNote.textContent = 'Target hidrasi harian tercapai! Tetap jaga asupan cairan merata.';
+          } else {
+            var remaining = targetMl - waterObj.ml;
+            waterTrackerNote.textContent = 'Kurang ' + formatInt(remaining) + ' ml lagi untuk mencapai target hari ini.';
+          }
+        }
+
+        function addWater(amount) {
+          var waterObj = loadWaterState();
+          waterObj.ml = clamp(waterObj.ml + amount, 0, 15000);
+          saveWaterState(waterObj);
+          renderWaterTracker();
+        }
+
+        waterAdd250Btn.addEventListener('click', function () {
+          addWater(250);
+        });
+
+        waterAdd500Btn.addEventListener('click', function () {
+          addWater(500);
+        });
+
+        waterResetBtn.addEventListener('click', function () {
+          saveWaterState({ date: getTodayISO(), ml: 0 });
+          renderWaterTracker();
+        });
+
+        /* ---------------- DAILY HABITS CHECKLIST ---------------- */
+        function loadHabits() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEYS.habits);
+            if (!raw) return { water: false, sleep: false, workout: false };
+            var parsed = JSON.parse(raw);
+            return {
+              water: Boolean(parsed.water),
+              sleep: Boolean(parsed.sleep),
+              workout: Boolean(parsed.workout),
+            };
+          } catch (e) {
+            return { water: false, sleep: false, workout: false };
+          }
+        }
+
+        function saveHabits(habits) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.habits, JSON.stringify(habits));
+          } catch (e) {}
+        }
+
+        function renderHabits() {
+          var habits = loadHabits();
+          var doneCount = 0;
+          for (var i = 0; i < habitCheckboxes.length; i++) {
+            var cb = habitCheckboxes[i];
+            var key = cb.getAttribute('data-habit');
+            cb.checked = Boolean(habits[key]);
+            if (cb.checked) doneCount++;
+          }
+          habitProgress.textContent = doneCount + ' / ' + habitCheckboxes.length + ' selesai';
+        }
+
+        for (var hi = 0; hi < habitCheckboxes.length; hi++) {
+          habitCheckboxes[hi].addEventListener('change', function () {
+            var habits = loadHabits();
+            for (var j = 0; j < habitCheckboxes.length; j++) {
+              var cb = habitCheckboxes[j];
+              habits[cb.getAttribute('data-habit')] = cb.checked;
+            }
+            saveHabits(habits);
+            renderHabits();
+          });
+        }
+
+        resetHabitsBtn.addEventListener('click', function () {
+          saveHabits({ water: false, sleep: false, workout: false });
+          renderHabits();
+        });
+
+        /* ---------------- MAIN INPUT BINDINGS ---------------- */
         maleBtn.addEventListener('click', function () {
           setGender('male');
         });
@@ -2358,16 +4882,29 @@
         maleBtn.addEventListener('keydown', handleGenderKeydown);
         femaleBtn.addEventListener('keydown', handleGenderKeydown);
 
+        function syncBrocaTargetIfAuto() {
+          if (!state.targetManual) {
+            var hVal = parseFloat(heightInput.value);
+            if (!isNaN(hVal) && hVal >= 110 && hVal <= 240) {
+              var factor = state.gender === 'male' ? 0.9 : 0.85;
+              var autoBroca = Math.max(25, (hVal - 100) * factor);
+              targetWeightInput.value = autoBroca.toFixed(1);
+            }
+          }
+        }
+
         heightInput.addEventListener('input', function () {
           var val = parseFloat(heightInput.value);
           if (!isNaN(val)) {
             heightSlider.value = String(clamp(val, 120, 220));
           }
+          syncBrocaTargetIfAuto();
           calculateAndRender();
         });
 
         heightSlider.addEventListener('input', function () {
           heightInput.value = heightSlider.value;
+          syncBrocaTargetIfAuto();
           calculateAndRender();
         });
 
@@ -2375,12 +4912,14 @@
           var val = parseFloat(weightInput.value);
           if (!isNaN(val)) {
             weightSlider.value = String(clamp(val, 30, 160));
+            logWeightInput.value = weightInput.value;
           }
           calculateAndRender();
         });
 
         weightSlider.addEventListener('input', function () {
           weightInput.value = weightSlider.value;
+          logWeightInput.value = weightSlider.value;
           calculateAndRender();
         });
 
@@ -2389,6 +4928,17 @@
         });
 
         activitySelect.addEventListener('change', function () {
+          calculateAndRender();
+        });
+
+        targetWeightInput.addEventListener('input', function () {
+          state.targetManual = true;
+          calculateAndRender();
+        });
+
+        useBrocaBtn.addEventListener('click', function () {
+          state.targetManual = false;
+          targetWeightInput.value = state.brocaIdeal.toFixed(1);
           calculateAndRender();
         });
 
@@ -2407,12 +4957,43 @@
           heightSlider.value = '170';
           weightInput.value = '65';
           weightSlider.value = '65';
+          logWeightInput.value = '65';
           ageInput.value = '25';
           activitySelect.value = '1.375';
+          state.targetManual = false;
+          targetWeightInput.value = '63.0';
           setGender('male');
         });
 
-        // Initial render
+        // Strength Goal Selector Bindings
+        function loadStrengthGoal() {
+          try {
+            var savedGoal = localStorage.getItem(STORAGE_KEYS.strengthGoal);
+            if (savedGoal === 'maintenance' || savedGoal === 'lean_bulk' || savedGoal === 'fat_loss') {
+              state.strengthGoal = savedGoal;
+            }
+          } catch (e) {}
+        }
+
+        for (var sg = 0; sg < strengthGoalBtns.length; sg++) {
+          (function (btnEl) {
+            btnEl.addEventListener('click', function () {
+              var nextGoal = btnEl.getAttribute('data-strength-goal');
+              if (!nextGoal) return;
+              state.strengthGoal = nextGoal;
+              try {
+                localStorage.setItem(STORAGE_KEYS.strengthGoal, nextGoal);
+              } catch (e) {}
+              calculateAndRender();
+            });
+          })(strengthGoalBtns[sg]);
+        }
+
+        // Initialize date, theme, strength goal, habits, water tracker, and main calculation
+        logDateInput.value = getTodayISO();
+        initTheme();
+        loadStrengthGoal();
+        renderHabits();
         calculateAndRender();
       })();
     </script>
